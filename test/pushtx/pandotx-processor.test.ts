@@ -1,7 +1,7 @@
-import * as bitcoin from "bitcoinjs-lib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Logger from "../../lib/logger.js";
 import PandoTxProcessor from "../../pushtx/pandotx-processor.js";
+import fixtures from "../fixtures/bitcoin.json" with { type: "json" };
 
 const mocks = vi.hoisted(() => ({
 	directoryList: vi.fn(),
@@ -36,10 +36,7 @@ vi.mock("../../pushtx/pushtx-processor.js", () => ({
 }));
 
 function transaction(index: number) {
-	const tx = new bitcoin.Transaction();
-	tx.addInput(Buffer.alloc(32), index);
-	tx.addOutput(Buffer.from([0x51]), 1000);
-	return { raw: tx.toHex(), txid: tx.getId() };
+	return fixtures.notifications[index];
 }
 
 beforeEach(() => {

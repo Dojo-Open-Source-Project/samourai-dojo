@@ -114,7 +114,7 @@ class HDAccountsService {
 	 * Create a new xpub in db
 	 */
 	async newHdAccount(xpub?: string, scheme?: number) {
-		// Get the HDNode bitcoinjs object.
+		// Get the validated extended public key metadata.
 		// Throws if xpub is actually a private key
 		const HDNode = hdaHelper.getNode(xpub);
 
