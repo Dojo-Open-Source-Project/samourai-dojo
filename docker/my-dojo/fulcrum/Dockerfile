@@ -45,7 +45,7 @@ ARG     FULCRUM_LINUX_GID
 ARG     FULCRUM_LINUX_UID
 
 RUN     apt-get update && \
-        apt-get install -y openssl adduser && \
+        apt-get install -y openssl adduser libzmq5 && \
         apt-get clean && \
         rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
