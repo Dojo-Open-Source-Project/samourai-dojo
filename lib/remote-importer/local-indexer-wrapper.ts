@@ -5,8 +5,8 @@
 
 import net from "node:net";
 import { ElectrumClient } from "@dojo-tools/electrum-client";
-import * as bitcoin from "bitcoinjs-lib";
 import keysFile from "../../keys/index.js";
+import { electrumScriptHash } from "../bitcoin/engine.js";
 import network from "../bitcoin/network.js";
 import Logger from "../logger.js";
 import Util from "../util.js";
@@ -18,7 +18,6 @@ import Wrapper, {
 const keys = keysFile[
 	network.key as keyof typeof keysFile
 ] as unknown as DojoConfig;
-const activeNet = network.network;
 
 interface ElectrumHistoryItem {
 	tx_hash: string;
@@ -145,9 +144,8 @@ class LocalIndexerWrapper extends Wrapper {
 	 * (@see https://electrumx.readthedocs.io/en/latest/protocol-basics.html#script-hashes)
 	 */
 	_getScriptHash(address?: string) {
-		const bScriptPubKey = bitcoin.address.toOutputScript(address, activeNet);
-		const bScriptHash = bitcoin.crypto.sha256(bScriptPubKey);
-		return Buffer.from(bScriptHash.reverse()).toString("hex");
+		const scriptHash = electrumScriptHash(address);
+		return scriptHash;
 	}
 
 	/**

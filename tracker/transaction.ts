@@ -3,9 +3,8 @@
  * Copyright © 2019 – Katana Cryptographic Ltd. All Rights Reserved.
  */
 
-import type { Transaction as BitcoinTransaction } from "bitcoinjs-lib";
 import keysFile from "../keys/index.js";
-import addrHelper from "../lib/bitcoin/addresses-helper.js";
+import type { Transaction as BitcoinTransaction } from "../lib/bitcoin/engine.js";
 import hdaHelper from "../lib/bitcoin/hd-accounts-helper.js";
 import network from "../lib/bitcoin/network.js";
 import type { AddressRow } from "../lib/db/mysql-db-types.js";
@@ -186,7 +185,7 @@ class Transaction {
 		let index = 0;
 
 		for (const output of this.tx.outs) {
-			const address = addrHelper.outputScript2Address(output.script);
+			const address = output.address;
 
 			if (address) {
 				if (!indexedOutputs[address]) indexedOutputs[address] = [];

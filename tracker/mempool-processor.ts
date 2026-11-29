@@ -3,10 +3,10 @@
  * Copyright © 2019 – Katana Cryptographic Ltd. All Rights Reserved.
  */
 
-import * as bitcoin from "bitcoinjs-lib";
 import type { Socket as ZmqSocket } from "zeromq/v5-compat.js";
 import zmq from "zeromq/v5-compat.js";
 import keysFile from "../keys/index.js";
+import * as bitcoin from "../lib/bitcoin/engine.js";
 import network from "../lib/bitcoin/network.js";
 import {
 	createRpcClient,

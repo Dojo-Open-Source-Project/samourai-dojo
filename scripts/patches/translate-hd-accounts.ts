@@ -3,7 +3,7 @@
  * Copyright © 2019 – Katana Cryptographic Ltd. All Rights Reserved.
  */
 
-import bs58check from "bs58check";
+import { translateXpub } from "../../lib/bitcoin/engine.js";
 import hdaHelper from "../../lib/bitcoin/hd-accounts-helper.js";
 import type {
 	DbWriteResult,
@@ -15,29 +15,9 @@ import db from "../../lib/db/mysql-db-wrapper.js";
  * Translate a xpub into a ypub or zpub
  */
 function xlatXPUB(xpub?: string, targetType?: unknown) {
-	const decoded = bs58check.decode(xpub);
-	const view = new DataView(decoded.buffer);
-	const version = view.getUint32(0);
-
-	let xlatVersion = 0;
-
-	if (version === hdaHelper.MAGIC_XPUB) {
-		if (targetType === hdaHelper.BIP49) {
-			xlatVersion = hdaHelper.MAGIC_YPUB;
-		} else if (targetType === hdaHelper.BIP84) {
-			xlatVersion = hdaHelper.MAGIC_ZPUB;
-		}
-	} else if (version === hdaHelper.MAGIC_TPUB) {
-		if (targetType === hdaHelper.BIP49) {
-			xlatVersion = hdaHelper.MAGIC_UPUB;
-		} else if (targetType === hdaHelper.BIP84) {
-			xlatVersion = hdaHelper.MAGIC_VPUB;
-		}
-	}
-
-	view.setUint32(0, xlatVersion);
-
-	return bs58check.encode(new Uint8Array(view.buffer));
+	if (targetType !== hdaHelper.BIP49 && targetType !== hdaHelper.BIP84)
+		throw new Error("Unsupported target type");
+	return translateXpub(xpub, targetType);
 }
 
 /**

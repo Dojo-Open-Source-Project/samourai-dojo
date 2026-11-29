@@ -1,0 +1,180 @@
+{
+	"provenance": "Fixed synthetic vectors captured from the former test oracles (bitcoinjs-lib 6.1.7, bip32 4.0.0, bitcoinjs-message 4.0.1). These packages are not required to run the tests. Signature keys are public test data. Blocks are parsing fixtures, not consensus-valid.",
+	"publicKey": "031b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f",
+	"uncompressedPublicKey": "041b84c5567b126440995d3ed5aaba0565d71e1834604819ff9c17f5e9d5dd078f70beaf8f588b541507fed6a642c5ab42dfdf8120a7f639de5122d47a69a8e8d1",
+	"uncompressedAddress": "mqitioYrN1kLMUngbCDV1k72uPJZe5x22N",
+	"transactions": [
+		{
+			"raw": "020000000112121212121212121212121212121212121212121212121212121212121212120700000000fdffffff0640e20100000000001976a91479b000887626b294a914501a4cd226b58b23598388ac40e201000000000017a91427f7b1d97b04ec10e77d4b1527dbb8c9f92c54b58740e201000000000016001479b000887626b294a914501a4cd226b58b23598340e20100000000002200204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc3326040e20100000000002251208c5db7f797196d6edc4dd7df6048f4ea6b883a6af6af032342088f436543790f0000000000000000036a01427b000000",
+			"txid": "87946c10a245f110b1ab4a415a36167c88d4c5555d701974461b10c57c7d1637",
+			"version": 2,
+			"locktime": 123,
+			"ins": [
+				{
+					"hash": "1212121212121212121212121212121212121212121212121212121212121212",
+					"index": 7,
+					"sequence": 4294967293
+				}
+			],
+			"outs": [
+				{
+					"script": "76a91479b000887626b294a914501a4cd226b58b23598388ac",
+					"value": 123456,
+					"address": "mrcNu71ztWjAQA6ww9kHiW3zBWSQidHXTQ"
+				},
+				{
+					"script": "a91427f7b1d97b04ec10e77d4b1527dbb8c9f92c54b587",
+					"value": 123456,
+					"address": "2MvtZ4txAvbaWRW2gXRmmrcUpQfsqNgpfUm"
+				},
+				{
+					"script": "001479b000887626b294a914501a4cd226b58b235983",
+					"value": 123456,
+					"address": "tb1q0xcqpzrky6eff2g52qdye53xkk9jxkvraulyla"
+				},
+				{
+					"script": "00204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+					"value": 123456,
+					"address": "tb1qft5p2uhsdcdc3l2ua4ap5qqfg4pjaqlp250x7us7a8qqhrxrxfsqaqh7jw"
+				},
+				{
+					"script": "51208c5db7f797196d6edc4dd7df6048f4ea6b883a6af6af032342088f436543790f",
+					"value": 123456,
+					"address": "tb1p33wm0auhr9kkahzd6l0kqj85af4cswn276hsxg6zpz85xe2r0y8snwrkwy"
+				},
+				{
+					"script": "6a0142",
+					"value": 0,
+					"address": null
+				}
+			],
+			"firstOutputOffset": 47
+		},
+		{
+			"raw": "0200000000010112121212121212121212121212121212121212121212121212121212121212120700000000fdffffff0640e20100000000001976a91479b000887626b294a914501a4cd226b58b23598388ac40e201000000000017a91427f7b1d97b04ec10e77d4b1527dbb8c9f92c54b58740e201000000000016001479b000887626b294a914501a4cd226b58b23598340e20100000000002200204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc3326040e20100000000002251208c5db7f797196d6edc4dd7df6048f4ea6b883a6af6af032342088f436543790f0000000000000000036a014201030102037b000000",
+			"txid": "87946c10a245f110b1ab4a415a36167c88d4c5555d701974461b10c57c7d1637",
+			"version": 2,
+			"locktime": 123,
+			"ins": [
+				{
+					"hash": "1212121212121212121212121212121212121212121212121212121212121212",
+					"index": 7,
+					"sequence": 4294967293
+				}
+			],
+			"outs": [
+				{
+					"script": "76a91479b000887626b294a914501a4cd226b58b23598388ac",
+					"value": 123456,
+					"address": "mrcNu71ztWjAQA6ww9kHiW3zBWSQidHXTQ"
+				},
+				{
+					"script": "a91427f7b1d97b04ec10e77d4b1527dbb8c9f92c54b587",
+					"value": 123456,
+					"address": "2MvtZ4txAvbaWRW2gXRmmrcUpQfsqNgpfUm"
+				},
+				{
+					"script": "001479b000887626b294a914501a4cd226b58b235983",
+					"value": 123456,
+					"address": "tb1q0xcqpzrky6eff2g52qdye53xkk9jxkvraulyla"
+				},
+				{
+					"script": "00204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260",
+					"value": 123456,
+					"address": "tb1qft5p2uhsdcdc3l2ua4ap5qqfg4pjaqlp250x7us7a8qqhrxrxfsqaqh7jw"
+				},
+				{
+					"script": "51208c5db7f797196d6edc4dd7df6048f4ea6b883a6af6af032342088f436543790f",
+					"value": 123456,
+					"address": "tb1p33wm0auhr9kkahzd6l0kqj85af4cswn276hsxg6zpz85xe2r0y8snwrkwy"
+				},
+				{
+					"script": "6a0142",
+					"value": 0,
+					"address": null
+				}
+			],
+			"firstOutputOffset": 49
+		}
+	],
+	"block": {
+		"raw": "04000000212121212121212121212121212121212121212121212121212121212121212143434343434343434343434343434343434343434343434343434343434343438087ec65ffff001d2a00000002020000000112121212121212121212121212121212121212121212121212121212121212120700000000fdffffff0640e20100000000001976a91479b000887626b294a914501a4cd226b58b23598388ac40e201000000000017a91427f7b1d97b04ec10e77d4b1527dbb8c9f92c54b58740e201000000000016001479b000887626b294a914501a4cd226b58b23598340e20100000000002200204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc3326040e20100000000002251208c5db7f797196d6edc4dd7df6048f4ea6b883a6af6af032342088f436543790f0000000000000000036a01427b0000000200000000010112121212121212121212121212121212121212121212121212121212121212120700000000fdffffff0640e20100000000001976a91479b000887626b294a914501a4cd226b58b23598388ac40e201000000000017a91427f7b1d97b04ec10e77d4b1527dbb8c9f92c54b58740e201000000000016001479b000887626b294a914501a4cd226b58b23598340e20100000000002200204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc3326040e20100000000002251208c5db7f797196d6edc4dd7df6048f4ea6b883a6af6af032342088f436543790f0000000000000000036a014201030102037b000000",
+		"hash": "e1df6f5c5355bfc7d4e2ff9b1cadfc0a29030405f88043e06547692e7477d591",
+		"timestamp": 1710000000,
+		"previousblockhash": "2121212121212121212121212121212121212121212121212121212121212121"
+	},
+	"account": {
+		"xpub": "tpubDDPRy5xfHxzsZqu9ALQpUrqbTwnWQJiRocgRA86GdxkYMXdKQ9xr5Cz1KPbfFHWdSp9JErrXe6XEqGfzLo34Y7S5NXCb4wL1L5c24AGkS8U",
+		"index": 4294967294,
+		"depth": 3,
+		"privateKey": "tprv8ZgxMBicQKsPdDdJFAqvG3mt4VqsVV125X4vsor5NxK366upt6qvovLQqaCi5SJiCE1aLkt3HtxsnTpzeGu27kPC5RUCr4h3oPBPYnAvhdE",
+		"mainXpub": "xpub661MyMwAqRbcEtUEgdXRTY6dJQG9fRgs7C5QomqETKMYBJVtSGpRqyHSmhWy8snovPd5oWZgQ14zUquxbxu7Z1umuXbN5VDpUL1QobD5xUY",
+		"indices": [0, 1, 17, 1024, 17, 2147483647],
+		"addresses": [
+			[
+				"mvwYTsMzZq6op7dMWSDVoTfk7gkAAPemiE",
+				"mhAzdoJ4frMsrAXqCLsB9shYZJg2r3gVRo",
+				"mwV8JDXLnY6VUYD8gQYwPVrNrsoCkFEGi1",
+				"mmmDsiMocGSzCyyuenEveke7EjTcpqjFbf",
+				"mwV8JDXLnY6VUYD8gQYwPVrNrsoCkFEGi1",
+				"mhHkCefyUZfLYpzeKdptewU596wwGDz6Ho"
+			],
+			[
+				"2NFCTWLcRthgKHB5bcLxX4MCbQoPaJGCjTc",
+				"2NErFBEvXuwTDrmsMBnPmQ7PxT6mpSr8xb3",
+				"2N2vJJPXdFFyhrKNVq49QJECHWrwi7GoYtk",
+				"2N6H9RPXpnqsen9nHVs8Cf1vuzKUrxqh4SG",
+				"2N2vJJPXdFFyhrKNVq49QJECHWrwi7GoYtk",
+				"2NEZb4ZBCXFQV8VvD9gQgVNm7crkwjsomWf"
+			],
+			[
+				"tb1q4ycxfy6n0gmjpehpzykmz43c8pas4jrn5vy3mc",
+				"tb1qzg579559dn95g49rvfx7zazqr6hfmye5j2seut",
+				"tb1q4u5c052mwks2lfqcm80kamkg62wlnt5y2q7fy3",
+				"tb1qgjpe2llxzdkedhpdp5qld9fz3arf3p083gc7my",
+				"tb1q4u5c052mwks2lfqcm80kamkg62wlnt5y2q7fy3",
+				"tb1qzdctlj6ap7lpjs3muaym5tuq435s9ry8m4ph7j"
+			]
+		]
+	},
+	"addresses": {
+		"mainWitness": "bc1q0xcqpzrky6eff2g52qdye53xkk9jxkvrh6yhyw",
+		"mainWitnessScript": "001479b000887626b294a914501a4cd226b58b235983",
+		"invalidTaproot": "tb1pllllllllllllllllllllllllllllllllllllllllllllllllllls5k48qr",
+		"unsupportedV1": "tb1pqyqszqgpqyqszqgpqyqszqgpqyqszqgpsdrp6t",
+		"customHrp": "custom1qqyqszqgpqyqszqgpqyqszqgpqyqszqgpajnnem",
+		"mainHrp": "bc1qqyqszqgpqyqszqgpqyqszqgpqyqszqgpyfl4f3"
+	},
+	"signatures": [
+		{
+			"message": "Dojo 🥷",
+			"address": "mqitioYrN1kLMUngbCDV1k72uPJZe5x22N",
+			"signature": "G1FQYQQ7uICfX0hPLmwEEHoaLSs9ZX/ZrnDY8EFtnIwIA8A0aFgHSC3p7GVPBvLBvegfF4Nhpv99S+5DR2HIz/Y="
+		},
+		{
+			"message": "Dojo 🥷",
+			"address": "mrcNu71ztWjAQA6ww9kHiW3zBWSQidHXTQ",
+			"signature": "H1FQYQQ7uICfX0hPLmwEEHoaLSs9ZX/ZrnDY8EFtnIwIA8A0aFgHSC3p7GVPBvLBvegfF4Nhpv99S+5DR2HIz/Y="
+		},
+		{
+			"message": "Dojo",
+			"address": "tb1q0xcqpzrky6eff2g52qdye53xkk9jxkvraulyla",
+			"signature": "KDDXtJwqrYFWQKRBe/PLWIYSeIr6k7pKOjYBDCXwMS5qN7U/rDyxG+facAaDSPcB1uKPJdXf3GWirw1ZE5x4Mzg="
+		},
+		{
+			"message": "Dojo",
+			"address": "2MvtZ4txAvbaWRW2gXRmmrcUpQfsqNgpfUm",
+			"signature": "JDDXtJwqrYFWQKRBe/PLWIYSeIr6k7pKOjYBDCXwMS5qN7U/rDyxG+facAaDSPcB1uKPJdXf3GWirw1ZE5x4Mzg="
+		}
+	],
+	"notifications": [
+		{
+			"raw": "010000000100000000000000000000000000000000000000000000000000000000000000000000000000ffffffff01e803000000000000015100000000",
+			"txid": "fa5f8806f45290d6fd0c75aacbeaa0e2f6f5100b8a242b373eed9fe788d263a9"
+		},
+		{
+			"raw": "010000000100000000000000000000000000000000000000000000000000000000000000000100000000ffffffff01e803000000000000015100000000",
+			"txid": "8cd24efe7dbd724c364ccf86176bf3a75643b0d1993c35631b29d24748da3862"
+		}
+	]
+}
