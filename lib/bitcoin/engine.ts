@@ -39,18 +39,21 @@ const base58check = createBase58check((bytes: Uint8Array) => {
 });
 
 function fromHex(hex: string): Buffer {
-	if (
-		typeof hex !== "string" ||
-		hex.length % 2 !== 0 ||
-		!/^[0-9a-f]+$/i.test(hex)
-	) {
+	if (typeof hex !== "string" || hex.length === 0 || hex.length % 2 !== 0) {
 		throw new Error("Invalid Bitcoin hex");
 	}
-	return Buffer.from(hex, "hex");
+	const bytes = Buffer.from(hex, "hex");
+	// Buffer stops at the first invalid pair. A length check rejects truncation
+	// without scanning a large block twice.
+	if (bytes.length * 2 !== hex.length) throw new Error("Invalid Bitcoin hex");
+	return bytes;
 }
 
 /** Only the five script types indexed by Dojo become addresses. */
-function supportedAddress(script: ScriptBuf): string | null {
+function supportedAddress(
+	script: ScriptBuf,
+	net = activeNetwork(),
+): string | null {
 	if (
 		!(
 			script.is_p2pkh() ||
@@ -70,8 +73,24 @@ function supportedAddress(script: ScriptBuf): string | null {
 			return null;
 		}
 	}
-	using address = Address.from_script(script, activeNetwork());
+	using address = Address.from_script(script, net);
 	return address.to_string();
+}
+
+/** Keep only JS-owned bytes until the tracker needs this output's address. */
+function transactionOutput(script: Buffer, value: number, net: Network) {
+	let address: string | null | undefined;
+	return {
+		script,
+		value,
+		get address(): string | null {
+			if (address === undefined) {
+				using nativeScript = ScriptBuf.from_bytes(script);
+				address = supportedAddress(nativeScript, net);
+			}
+			return address;
+		},
+	};
 }
 
 /** Snapshot the borrowed Rust transaction, releasing every owned child getter. */
@@ -100,6 +119,7 @@ export class Transaction {
 		} finally {
 			for (const input of inputs) input.free();
 		}
+		const net = activeNetwork();
 		const outputs = tx.output;
 		try {
 			this.outs = outputs.map((output) => {
@@ -110,11 +130,11 @@ export class Transaction {
 						"Output amount exceeds JavaScript safe integer range",
 					);
 				using script = output.script_pubkey;
-				return {
-					script: Buffer.from(script.as_bytes()),
-					value: Number(sats),
-					address: supportedAddress(script),
-				};
+				return transactionOutput(
+					Buffer.from(script.as_bytes()),
+					Number(sats),
+					net,
+				);
 			});
 		} finally {
 			for (const output of outputs) output.free();

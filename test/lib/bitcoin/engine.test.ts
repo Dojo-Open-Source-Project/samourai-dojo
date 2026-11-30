@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
 import {
+	Address,
 	Block as RustBlock,
 	Transaction as RustTransaction,
+	ScriptBuf,
 	TxIn,
 	TxOut,
 } from "@dojo-tools/rust-bitcoin-wasm";
@@ -114,6 +116,61 @@ describe("Rust/WASM Bitcoin compatibility", () => {
 		for (const hex of ["", "a", "zz", "01xx"])
 			expect(() => Transaction.fromHex(hex)).toThrow();
 		expect(() => decodeBlock(raw.toString("hex"))).toThrow();
+	});
+
+	it("rejects invalid hex even after a complete valid payload", () => {
+		for (const [hex, decode] of [
+			[transaction(true).raw, Transaction.fromHex],
+			[fixtures.block.raw, decodeBlock],
+		] as const) {
+			for (const invalid of [
+				`${hex}zz`,
+				`${hex}  `,
+				`${hex}\n\r`,
+				`${hex}\0\0`,
+				`${hex}0`,
+				`${hex.slice(0, 10)}g0${hex.slice(12)}`,
+				`0x${hex}`,
+			])
+				expect(() => decode(invalid)).toThrow("Invalid Bitcoin hex");
+		}
+		expect(
+			Transaction.fromHex(transaction(true).raw.toUpperCase()).getId(),
+		).toBe(transaction(true).txid);
+		expect(decodeBlock(fixtures.block.raw.toUpperCase()).hash).toBe(
+			fixtures.block.hash,
+		);
+	});
+
+	it("derives an output address only on first access, after releasing the parsed transaction", () => {
+		const convert = vi.spyOn(Address, "from_script");
+		const createScript = vi.spyOn(ScriptBuf, "from_bytes");
+		const disposeTx = vi.spyOn(RustTransaction.prototype, Symbol.dispose);
+		const tx = Transaction.fromHex(transaction(true).raw);
+		expect(disposeTx).toHaveBeenCalledTimes(1);
+		expect(convert).not.toHaveBeenCalled();
+		expect(createScript).not.toHaveBeenCalled();
+		const disposeScript = vi.spyOn(ScriptBuf.prototype, Symbol.dispose);
+		expect(tx.outs[0].address).toBe(transaction(true).outs[0].address);
+		expect(tx.outs[0].address).toBe(transaction(true).outs[0].address);
+		expect(convert).toHaveBeenCalledTimes(1);
+		expect(createScript).toHaveBeenCalledTimes(1);
+		expect(disposeScript).toHaveBeenCalledTimes(1);
+	});
+
+	it("memoizes unsupported output addresses as null", () => {
+		const createScript = vi.spyOn(ScriptBuf, "from_bytes");
+		const tx = Transaction.fromHex(transaction(true).raw);
+		const output = tx.outs.at(-1);
+		expect(output.address).toBeNull();
+		expect(output.address).toBeNull();
+		expect(createScript).toHaveBeenCalledTimes(1);
+	});
+
+	it("retains the decoding network for deferred address conversion", () => {
+		const tx = Transaction.fromHex(transaction(true).raw);
+		network.network = networks.bitcoin;
+		expect(tx.outs[0].address).toBe(transaction(true).outs[0].address);
 	});
 
 	it("rejects amounts that JavaScript cannot represent exactly", () => {
