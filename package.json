@@ -1,16 +1,18 @@
 {
 	"name": "samourai-dojo",
-	"version": "1.29.3",
+	"version": "1.30.0",
 	"description": "Backend server for Samourai Wallet",
-	"main": "accounts/index.js",
-	"engines": {
-		"node": ">=24.x.x"
-	},
+	"main": "dist/accounts/index.js",
 	"type": "module",
 	"scripts": {
-		"test": "mocha --recursive --reporter spec",
+		"build": "node build.mjs",
+		"typecheck": "npm run typecheck:server && npm run typecheck:admin",
+		"test": "vitest run",
 		"lint": "biome check .",
-		"lint:fix": "biome check --write --unsafe ."
+		"lint:fix": "biome check --write --unsafe .",
+		"admin:dev": "cd admin-app && ../node_modules/.bin/vite dev",
+		"typecheck:admin": "tsc -p admin-app/tsconfig.json --noEmit",
+		"typecheck:server": "tsc --noEmit"
 	},
 	"repository": {
 		"type": "git",
@@ -20,35 +22,53 @@
 	"license": "AGPL-3.0-only",
 	"homepage": "https://github.com/Dojo-Open-Source-Project/samourai-dojo",
 	"dependencies": {
-		"@dojo-tools/auth47": "2.0.0",
-		"@dojo-tools/bitcoin-rpc": "1.0.0",
-		"@dojo-tools/bitcoinjs-message": "4.0.0",
+		"@dojo-tools/auth47": "2.0.1",
+		"@dojo-tools/bitcoin-rpc": "1.0.1",
 		"@dojo-tools/electrum-client": "2.0.0",
-		"@dojo-tools/next-block-estimator": "1.0.0",
-		"@tinyhttp/app": "2.3.1",
+		"@dojo-tools/next-block-estimator": "1.0.1",
+		"@dojo-tools/rust-bitcoin-wasm": "0.32.103-buildfix.1",
+		"@hono/node-server": "2.1.11",
+		"@scure/base": "2.4.0",
 		"async-sema": "3.1.1",
-		"bip32": "4.0.0",
-		"bitcoinjs-lib": "6.1.7",
-		"bs58check": "4.0.0",
-		"helmet": "7.1.0",
-		"jsonwebtoken": "9.0.3",
+		"hono": "4.13.23",
 		"lodash.clonedeep": "4.5.0",
-		"milliparsec": "3.0.0",
-		"mysql2": "3.22.2",
-		"nocache": "4.0.0",
-		"quick-lru": "7.3.0",
-		"sirv": "2.0.4",
-		"socks": "2.8.7",
-		"soroban-client-nodejs": "1.0.0",
-		"tiny-secp256k1": "2.2.4",
-		"undici": "8.1.0",
-		"validator": "13.15.26",
-		"websocket": "1.0.35",
-		"workerpool": "10.0.2",
-		"zeromq": "6.5.0"
+		"mariadb": "^3.5.5",
+		"quick-lru": "8.0.0",
+		"socks": "2.8.11",
+		"soroban-client-nodejs": "1.1.0",
+		"sql-escaper": "1.9.1",
+		"tiny-secp256k1": "2.2.5",
+		"undici": "8.14.0",
+		"validator": "13.15.35",
+		"workerpool": "10.0.3",
+		"ws": "8.23.1",
+		"zeromq": "6.8.0"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.4.12",
-		"mocha": "^10.8.2"
+		"@biomejs/biome": "^2.6.9",
+		"@tanstack/react-query": "^5.108.4",
+		"@tanstack/react-router": "^1.170.46",
+		"@tanstack/react-start": "^1.169.7",
+		"@types/lodash.clonedeep": "^4.5.9",
+		"@types/node": "^26.6.11",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
+		"@types/validator": "^13.15.11",
+		"@types/ws": "^8.18.1",
+		"@vitejs/plugin-react": "^6.3.0",
+		"esbuild": "^0.28.2",
+		"react": "^19.3.0",
+		"react-dom": "^19.3.0",
+		"react-qr-code": "^2.2.0",
+		"typescript": "^7.0.2",
+		"vite": "^8.4.0",
+		"vitest": "^5.1.2"
+	},
+	"devEngines": {
+		"runtime": {
+			"name": "node",
+			"version": "^26.13.1",
+			"onFail": "download"
+		}
 	}
 }

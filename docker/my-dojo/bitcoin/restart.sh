@@ -23,10 +23,13 @@ bitcoind_options=(
   -minrelaytxfee=$BITCOIND_MIN_RELAY_TX_FEE
   -port=8333
   -proxy="${NET_DOJO_TOR_IPV4}:${TOR_SOCKS_PORT}"
+  # The Tor container manages the onion service; Core does not need its control port.
+  -listenonion=0
   -rpcallowip=0.0.0.0/0
   -rpcbind=$NET_DOJO_BITCOIND_IPV4
   -rpcport=28256
   -rpcthreads=$BITCOIND_RPC_THREADS
+  -rpcmaxconnections=${BITCOIND_RPC_MAX_CONNECTIONS:-64}
   -rpcworkqueue=$BITCOIND_RPC_WORK_QUEUE
   -rpcauth=$BITCOIND_RPC_AUTH
   -server=1
@@ -50,6 +53,7 @@ fi
 if [ "$BITCOIND_RPC_EXTERNAL" == "on" ]; then
   bitcoind_options+=(-zmqpubhashtx=tcp://0.0.0.0:9500)
   bitcoind_options+=(-zmqpubrawblock=tcp://0.0.0.0:9503)
+  bitcoind_options+=(-zmqpubsequence=tcp://0.0.0.0:9504)
 fi
 
 if [ "$BITCOIND_BLOOM_FILTERS" == "on" ]; then

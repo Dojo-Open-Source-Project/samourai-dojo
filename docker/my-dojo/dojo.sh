@@ -39,11 +39,11 @@ source_file "$DIR/conf/docker-nginx.conf"
 source_file "$DIR/.env"
 
 # Export some variables for compose
-export BITCOIND_RPC_EXTERNAL_IP INDEXER_EXTERNAL_IP TOR_SOCKS_PORT BITCOIND_BLOCKS_DIR
+export BITCOIND_RPC_EXTERNAL_IP INDEXER_EXTERNAL_IP TOR_SOCKS_PORT BITCOIND_BLOCKS_DIR COMMON_BTC_NETWORK
 
 if [ "$EXPLORER_INSTALL" == "on" ] && [ "$EXPLORER_TYPE" == "mempool_space" ]; then
   export BITCOIND_IP INDEXER_IP INDEXER_RPC_PORT BITCOIND_RPC_USER BITCOIND_RPC_PASSWORD BITCOIND_RPC_PORT
-  export MEMPOOL_MYSQL_USER MEMPOOL_MYSQL_PASS MEMPOOL_MYSQL_ROOT_PASSWORD MEMPOOL_MYSQL_DATABASE
+  export MEMPOOL_MYSQL_USER MEMPOOL_MYSQL_PASS MEMPOOL_MYSQL_DATABASE
 fi
 
 if [ "$NGINX_EXTERNAL" == "on" ]; then
@@ -464,7 +464,7 @@ logs() {
         if [ "$EXPLORER_TYPE" == "btc_rpc_explorer" ]; then
           display_logs $1 $2
         elif [ "$EXPLORER_TYPE" == "mempool_space" ]; then
-          display_logs "mempool_api mempool_db mempool_web" $2
+          display_logs "mempool_api mempool_db_init mempool_web" $2
         fi
       else
         echo -e "Command not supported for your setup.\nCause: Your Dojo is not running the internal block explorer"
@@ -487,7 +487,7 @@ logs() {
           services="$services explorer"
         elif [ "$EXPLORER_TYPE" == "mempool_space" ]; then
           services="$services mempool_api"
-          services="$services mempool_db"
+          services="$services mempool_db_init"
           services="$services mempool_web"
         fi
       fi
@@ -557,6 +557,9 @@ help() {
   echo "                                Available options:"
   echo "                                  --nolog     : do not display the logs after Dojo has been restarted."
   echo "                                  --nocache   : rebuild the docker containers without reusing the cached layers."
+  echo " "
+  echo "  upgrade-txindex               Stop Dojo and rebuild txindex in the smaller Core 32+ format."
+  echo "                                Upgrade Core first. Historical transaction lookups are unavailable during rebuilding."
   echo " "
   echo "  version                       Display the version of dojo"
   echo " "
@@ -651,6 +654,10 @@ case "$subcommand" in
     ;;
   upgrade )
     upgrade "$@"
+    ;;
+  upgrade-txindex )
+    source "$DIR/maintenance/upgrade-txindex.sh"
+    upgrade_txindex "$@"
     ;;
   version )
     version
