@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { globSync } from "node:fs";
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +25,9 @@ await rm(dist, { recursive: true, force: true });
 await build({
 	absWorkingDir: root,
 	entryPoints: [
-		...serverDirectories.map((directory) => `${directory}/**/*.ts`),
+		...serverDirectories.flatMap((directory) =>
+			globSync(`${directory}/**/*.ts`, { cwd: root, exclude: ["**/*.d.ts"] }),
+		),
 		...(dockerBuild
 			? [{ in: "docker/my-dojo/node/keys.index.ts", out: "keys/index" }]
 			: []),

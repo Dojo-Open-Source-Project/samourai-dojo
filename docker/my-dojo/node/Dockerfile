@@ -5,7 +5,7 @@ ENV     APP_DIR=/home/node/app
 RUN     set -ex && \
         apt-get update && \
         apt-get install -y gcc g++ make python3 curl cmake
-RUN     pnpm runtime set node 24 -g
+RUN     pnpm runtime set node 26 -g
 
 WORKDIR $APP_DIR
 

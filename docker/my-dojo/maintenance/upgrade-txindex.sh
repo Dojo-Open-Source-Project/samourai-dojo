@@ -25,8 +25,11 @@ upgrade_txindex() (
 
   # Use the installed container's exact image, even if an image tag has changed.
   image=$(docker inspect --format '{{.Image}}' bitcoind)
-  core_version=$(docker run --rm --network none --entrypoint bitcoind "$image" --version)
-  core_major=$(printf '%s\n' "$core_version" | sed -n 's/^Bitcoin Core version v\([0-9][0-9]*\)\..*/\1/p')
+  # Core initializes its data directory even for --version. The system user's
+  # home is /nonexistent; use the image's data directory without mounting data.
+  core_version=$(docker run --rm --network none --entrypoint bitcoind "$image" \
+    -datadir=/home/bitcoin/.bitcoin -nosettings --version)
+  core_major=$(printf '%s\n' "$core_version" | sed -n 's/^Bitcoin Core \(daemon \)\{0,1\}version v\([0-9][0-9]*\)\..*/\2/p')
   if [ -z "$core_major" ] || [ "$core_major" -lt 32 ]; then
     echo "Upgrade Dojo's Bitcoin Core to 32.1 or newer before rebuilding txindex." >&2
     return 1

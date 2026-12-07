@@ -1,3 +1,5 @@
 allowBuilds:
   esbuild: true
   zeromq: true
+minimumReleaseAgeExclude:
+  - "@dojo-tools/rust-bitcoin-wasm@0.32.103-buildfix.1"

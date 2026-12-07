@@ -3,7 +3,7 @@
  * Copyright © 2019 – Katana Cryptographic Ltd. All Rights Reserved.
  */
 
-import type { Transaction as BitcoinTransaction } from "bitcoinjs-lib";
+import type { Transaction as BitcoinTransaction } from "../lib/bitcoin/engine.js";
 import db from "../lib/db/mysql-db-wrapper.js";
 import Logger from "../lib/logger.js";
 import util from "../lib/util.js";

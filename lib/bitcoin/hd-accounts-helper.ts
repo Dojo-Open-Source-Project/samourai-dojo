@@ -5,24 +5,23 @@
 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { BIP32Interface } from "bip32";
-import { BIP32Factory } from "bip32";
-import bs58check from "bs58check";
 import QuickLRU from "quick-lru";
-import * as ecc from "tiny-secp256k1";
 import workerPool from "workerpool";
 import keysFile from "../../keys/index.js";
 import errors from "../errors.js";
 import Logger from "../logger.js";
-import addrHelper from "./addresses-helper.js";
+import {
+	deriveAddresses,
+	type HdNode,
+	type HdNodes,
+	inspectXpub,
+	translateXpub,
+} from "./engine.js";
 import network from "./network.js";
 
-const activeNet = network.network;
 const keys = keysFile[
 	network.key as keyof typeof keysFile
 ] as unknown as DojoConfig;
-
-const bip32 = BIP32Factory(ecc);
 
 const MAX_SAFE_INT_32 = 2 ** 31 - 1;
 
@@ -32,7 +31,7 @@ export interface DerivedAddress {
 	address: string;
 }
 
-type HdNodeTuple = [BIP32Interface, BIP32Interface, BIP32Interface];
+type HdNodeTuple = HdNodes;
 
 interface HdTypeInfo {
 	type: number | null;
@@ -158,21 +157,7 @@ class HDAccountsHelper {
 	 */
 	xlatXPUB(xpub?: string) {
 		if (xpub == null) throw errors.xpub.INVALID;
-		const decoded = bs58check.decode(xpub);
-		const view = new DataView(decoded.buffer);
-		const prefix = view.getUint32(0);
-
-		if (prefix === this.MAGIC_XPUB || prefix === this.MAGIC_TPUB) return xpub;
-
-		if (prefix === this.MAGIC_YPUB || prefix === this.MAGIC_ZPUB) {
-			view.setUint32(0, this.MAGIC_XPUB);
-		} else if (prefix === this.MAGIC_UPUB || prefix === this.MAGIC_VPUB) {
-			view.setUint32(0, this.MAGIC_TPUB);
-		} else {
-			throw errors.xpub.INVALID;
-		}
-
-		return bs58check.encode(new Uint8Array(view.buffer));
+		return translateXpub(xpub);
 	}
 
 	/**
@@ -257,15 +242,7 @@ class HDAccountsHelper {
 			// Translate the xpub
 			const xlatedXpub = this.xlatXPUB(xpub);
 
-			// Parse input as an HD Node. Throws if invalid
-			const node = bip32.fromBase58(xlatedXpub, activeNet);
-
-			// Check and see if this is a private key
-			if (!node.isNeutered()) throw errors.xpub.PRIVKEY;
-
-			// Store the external and internal chain nodes in the proper indices.
-			// Store the parent node as well, at index 2.
-			this.nodes.set(xpub, [node.derive(0), node.derive(1), node]);
+			this.nodes.set(xpub, inspectXpub(xlatedXpub));
 			return true;
 		} catch (error) {
 			if (error === errors.xpub.PRIVKEY) throw error;
@@ -285,32 +262,11 @@ class HDAccountsHelper {
 	 */
 	async deriveAddress(
 		chain: number,
-		chainNode: BIP32Interface,
+		chainNode: HdNode,
 		index: number,
 		type: number,
 	): Promise<DerivedAddress> {
-		// Derive M/chain/index
-		const indexNode = chainNode.derive(index);
-
-		const addr: DerivedAddress = {
-			chain: chain,
-			index: index,
-			address: "",
-		};
-
-		switch (type) {
-			case this.BIP44:
-				addr.address = addrHelper.p2pkhAddress(indexNode.publicKey);
-				break;
-			case this.BIP49:
-				addr.address = addrHelper.p2wpkhP2shAddress(indexNode.publicKey);
-				break;
-			case this.BIP84:
-				addr.address = addrHelper.p2wpkhAddress(indexNode.publicKey);
-				break;
-		}
-
-		return addr;
+		return deriveAddresses(chainNode, chain, [index], type)[0];
 	}
 
 	/**
@@ -326,7 +282,8 @@ class HDAccountsHelper {
 
 		if (node == null) throw errors.xpub.INVALID;
 
-		if (chain > 1 || chain < 0) throw errors.xpub.CHAIN;
+		if (!Number.isInteger(chain) || chain > 1 || chain < 0)
+			throw errors.xpub.CHAIN;
 
 		if (type == null) type = this.makeType(this.BIP44, false);
 
@@ -376,25 +333,13 @@ class HDAccountsHelper {
 				throw error;
 			}
 		} else {
-			// Few addresses to be derived or external derivation deactivated
-			// Let's do it here
-			const promises = indices.map((index?: number) => {
-				return this.deriveAddress(chain, chainNode, index, info.type);
-			});
-
-			// Generate additional change address types for postmix account
-			if (this.isPostmixAcct(node) && chain === 1) {
-				for (const index of indices) {
-					promises.push(
-						this.deriveAddress(chain, chainNode, index, this.BIP44),
-						this.deriveAddress(chain, chainNode, index, this.BIP49),
-					);
-				}
-			}
-
-			const addresses = await Promise.all(promises);
-
-			return addresses;
+			return deriveAddresses(
+				chainNode,
+				chain,
+				indices,
+				info.type,
+				this.isPostmixAcct(node) && chain === 1,
+			);
 		}
 	}
 

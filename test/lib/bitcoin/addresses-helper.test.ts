@@ -4,20 +4,13 @@
  */
 
 import assert from "node:assert";
-import { bitcoinMessageFactory } from "@dojo-tools/bitcoinjs-message";
-import * as ecc from "tiny-secp256k1";
 import { describe, it } from "vitest";
 import addrHelper from "../../../lib/bitcoin/addresses-helper.js";
-import network from "../../../lib/bitcoin/network.js";
-
-const btcMessage = bitcoinMessageFactory(ecc);
-
-const activeNet = network.network;
 
 type AddressVector = [string, string, string, string];
 type BooleanStringVector = [string, boolean];
 type ScriptHashVector = [string, string];
-type SignatureVector = [string, string, Array<[string, string, boolean]>];
+type SignatureVector = [string, Array<[string, string, boolean]>];
 type ScriptPubkeyVector = [string, string];
 
 /**
@@ -78,10 +71,9 @@ const VECTOR_4: ScriptHashVector[] = [
 	],
 ];
 
-// privkey, pubkey, [[msg, sig, expected result]]
+// pubkey, [[msg, signature hex, expected result]]
 const VECTOR_5: SignatureVector[] = [
 	[
-		"9eedbdda033d9e34bc5d197011347a1cd69ca10b4b3db5a08e97176c3650b814",
 		"03fc9f2d8cd6e576e50ca3bc76e64186788075def0eef1f5d8c8dda803c4fcd999",
 		[
 			[
@@ -178,33 +170,21 @@ describe("AddressesHelper", () => {
 
 	describe("verifySignature()", () => {
 		it("should successfully verify signatures", () => {
-			const prefix = activeNet.messagePrefix;
-
 			for (const tc of VECTOR_5) {
-				const privKey = Buffer.from(tc[0], "hex");
-				const pubKey = Buffer.from(tc[1], "hex");
+				const pubKey = Buffer.from(tc[0], "hex");
 				const address = addrHelper.p2pkhAddress(pubKey);
 
-				for (const stc of tc[2]) {
+				for (const stc of tc[1]) {
 					const msg = stc[0];
 					const targetSig = Buffer.from(stc[1], "hex");
 					const expectedResult = stc[2];
 
-					const sig = btcMessage.sign(msg, privKey, true, prefix);
-
-					// Check that library returns valid result
-					assert.strictEqual(
-						Buffer.from(sig).compare(targetSig) === 0,
-						expectedResult,
-					);
-
-					// Check method
 					const result = addrHelper.verifySignature(
 						msg,
 						address,
-						Buffer.from(sig).toString("base64"),
+						targetSig.toString("base64"),
 					);
-					assert(result);
+					assert.strictEqual(result, expectedResult);
 				}
 			}
 		});

@@ -1,8 +1,8 @@
 import { EventEmitter } from "node:events";
-import * as bitcoin from "bitcoinjs-lib";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Logger from "../../lib/logger.js";
 import MempoolProcessor from "../../tracker/mempool-processor.js";
+import fixtures from "../fixtures/bitcoin.json" with { type: "json" };
 
 vi.mock("zeromq/v5-compat.js", () => ({
 	default: {
@@ -39,12 +39,10 @@ describe("Mempool rawtx notifications", () => {
 			"Tracker : MempoolProcessor.onTx() - rejected rawtx notification (0 bytes)",
 		);
 
-		const tx = new bitcoin.Transaction();
-		tx.addInput(Buffer.alloc(32), 0);
-		tx.addOutput(Buffer.from([0x51]), 1000);
-		socket.emit("message", topic, tx.toBuffer());
+		const tx = fixtures.notifications[0];
+		socket.emit("message", topic, Buffer.from(tx.raw, "hex"));
 		expect(processor.mempoolBuffer.toArray().map((tx) => tx.txid)).toEqual([
-			tx.getId(),
+			tx.txid,
 		]);
 		processor.stop();
 	});

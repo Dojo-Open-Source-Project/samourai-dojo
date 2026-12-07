@@ -4,10 +4,10 @@
  */
 
 import { Sema } from "async-sema";
-import * as bitcoin from "bitcoinjs-lib";
 import type { Socket as ZmqSocket } from "zeromq/v5-compat.js";
 import zmq from "zeromq/v5-compat.js";
 import keysFile from "../keys/index.js";
+import * as bitcoin from "../lib/bitcoin/engine.js";
 import network from "../lib/bitcoin/network.js";
 import {
 	createRpcClient,
@@ -286,7 +286,7 @@ class BlockchainProcessor {
 	 * Delete block entries not on the main chain.
 	 *
 	 * Forward-scan through the block headers, pulling the full raw block hex via
-	 * RPC. The raw block contains all transactions and is parsed by bitcoinjs-lib.
+	 * RPC. The raw block contains all transactions and is parsed by the Rust/WASM engine.
 	 * Add the block to the database. Run checkTransaction for each transaction in
 	 * the block that is not in the database. Confirm all transactions in the block.
 	 *
@@ -465,15 +465,13 @@ class BlockchainProcessor {
 						if (typeof hex !== "string") {
 							throw new Error(`Expected raw block hex for height ${height}`);
 						}
-						const block = bitcoin.Block.fromHex(hex);
+						const block = bitcoin.decodeBlock(hex);
 						return new Block(
 							{
 								height: height,
 								time: block.timestamp,
-								hash: block.getId(),
-								previousblockhash: Buffer.from(
-									block.prevHash.reverse(),
-								).toString("hex"),
+								hash: block.hash,
+								previousblockhash: block.previousblockhash,
 							},
 							block.transactions,
 						);

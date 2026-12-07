@@ -2,6 +2,7 @@
 
 ## Releases
 
+- [v1.30.0](#samourai-dojo-v1300)
 - [v1.29.3](#samourai-dojo-v1293)
 - [v1.29.2](#samourai-dojo-v1292)
 - [v1.29.1](#samourai-dojo-v1291)
@@ -13,6 +14,97 @@
 - [v1.26.1](#samourai-dojo-v1261)
 - [v1.26.0](#samourai-dojo-v1260)
 - [v1.25.0](#samourai-dojo-v1250)
+
+## Samourai Dojo v1.30.0
+
+### Notable changes
+
+#### Dojo maintenance tool UI refresh
+
+The maintenance tool has been rebuilt with React and a new modernized theme. Existing monitoring, pairing, API key management, address and transaction tools, and block rescan workflows work as before.
+
+#### Backend and database modernization
+
+The backend has been migrated to TypeScript, REST API handlers now use Hono, package management uses pnpm, and tests have moved from Mocha to Vitest. API compatibility tests cover authentication, account responses, transaction submission, scheduling, and block rescans.
+The Docker backend now runs on Node.js v26.
+Application coordination has been simplified: imports and Auth47 challenges are managed within the Accounts process, and the fee estimator runs in an internal worker thread. PM2 continues to supervise the services.
+
+Database access now uses the MariaDB connector. Large reads use streaming, bulk inserts are split into bounded batches while preserving atomicity, and transaction history and output lookups have been optimized with updated queries and indexes.
+
+#### Rust Bitcoin integration
+
+Bitcoin transaction and block parsing, address derivation, extended public key handling, and message signature verification now use `@dojo-tools/rust-bitcoin-wasm` in place of `bitcoinjs-lib` and related libraries. The integration uses Rust Bitcoin compiled to WebAssembly, with regression tests covering Dojo's Bitcoin operations and compatibility behavior.
+
+#### Bitcoin Core v32.1
+
+This version updates Bitcoin Core to v32.1. The maximum number of simultaneous RPC HTTP connections can be configured with `BITCOIND_RPC_MAX_CONNECTIONS` in `docker-bitcoind.conf`, with a default of 64 shared by Dojo and connected services.
+
+After upgrading, users of the bundled Bitcoin Core can optionally run `./dojo.sh upgrade-txindex` to reclaim disk space by rebuilding the transaction index in the smaller Bitcoin Core v32 format. Existing indexes remain compatible, so this step is not required.
+The command stops Dojo and removes only the transaction index before restarting the services. Blocks, chainstate, and Dojo's database are preserved, and no blockchain download is required. Rebuilding can take several hours, and historical transaction lookups can fail until it finishes.
+
+See the [upgrade documentation](doc/DOCKER_setup.md#rebuild-the-transaction-index-in-the-core-32-format) for details.
+
+#### Mempool database
+
+Mempool now uses its own database and user within Dojo's existing MariaDB service instead of a separate database container. The database and user are provisioned automatically, including on existing Dojo installations.
+Existing data in the former Mempool database volume is not transferred automatically to the shared service.
+
+#### Transaction fee rate precision
+
+The transaction API now returns `feerate` and `vfeerate` with one decimal place instead of rounding to whole numbers, improving the representation of low fee rates.
+
+### Changelog
+
+- Increase derivation gap limits [76fbebc5](76fbebc5)
+- Replace bitcoinjs-lib and related libraries with rust-bitcoin-wasm [4d2936de](4d2936de)
+- Fix transaction index upgrade version detection and data directory handling [96dbc7f](96dbc7f)
+- Add libzmq5 runtime dependency for Fulcrum [7f0fc04](7f0fc04)
+- Bump Docker backend Node.js to v26 [885f1d8](885f1d8)
+- Disable Bitcoin Core's connection to the Tor control port [ea1f37b](ea1f37b)
+- Updated Nginx to v1.31.9 [bf53f0c](bf53f0c)
+- Updated Tor to v0.4.9.17 [5fc8105](5fc8105)
+- Enforce WebSocket authentication deadlines and connection limits [d06ddce](d06ddce)
+- Harden PandoTx polling and transaction processing [9bb4e96](9bb4e96)
+- Updated dependencies [44a5e1c](44a5e1c), [b63210b](b63210b), [b2ee6a4](b2ee6a4)
+- Use QuickLRU for Auth47 nonce storage [c3832e6](c3832e6)
+- Removed PowerPC support [be75d64](be75d64)
+- Upgrade Bitcoin Core to v32.1 and add optional transaction index rebuild [ebd333a](ebd333a)
+- Return transaction fee rates with one decimal place [3cfb9a6](3cfb9a6)
+- Harden latest block RPC refresh and recovery [c542fff](c542fff)
+- Handle malformed mempool raw transaction notifications [185dfe1](185dfe1)
+- Move Mempool database to Dojo's existing MariaDB service [473b752](473b752)
+- Optimize database queries and indexes [b3da37b](b3da37b)
+- Change JWT issuer to Samourai Dojo [6c5ec08](6c5ec08)
+- Migrate REST API handlers to Hono [99266b4](99266b4)
+- Centralize admin API token refresh handling [e862dbb](e862dbb)
+- Improve scheduled transaction monitoring layout [ce129fa](ce129fa)
+- Strengthen database typing and batch insert handling [2745a20](2745a20)
+- Stream database reads and batch inserts [f9b8fd8](f9b8fd8)
+- Migrate database wrapper from mysql2 to MariaDB [c25da2b](c25da2b)
+- Migrate tests from Mocha to Vitest [fb0f103](fb0f103)
+- Remove application IPC where one process owns the data [4b19f0d](4b19f0d)
+- Bump Fulcrum to v2.1.4 [9d19cd1](9d19cd1)
+- Bump Mempool Space to v3.3.2 [288fbfc](288fbfc)
+- Migrate backend to TypeScript, package management to pnpm, and rebuild admin app with React [f4c2f27](f4c2f27)
+- Fix setup documentation commands and rsync options [e571681](e571681)
+- Show disabled API key states in admin panel [cad9092](cad9092)
+- Restyle admin panel with dark theme and state indicators [6393d48](6393d48)
+- Validate Auth47 challenge resources [a7ab6e9](a7ab6e9)
+- Biome fixes [8e38dc5](8e38dc5)
+- Migrate WebSocket library to ws and allow zeromq build scripts [73dcb8b](73dcb8b)
+- Fix Esplora transaction double-counting on paginated address scans [cb0b2bf](cb0b2bf)
+- Update Snowflake to v2.15.3 [051d9eb](051d9eb)
+- Fix LegacyKeyValueFormat Dockerfile warnings [436d00a](436d00a)
+- Updated PayNym link [320180c](320180c)
+- Add zmqpubsequence support [4834ec7](4834ec7)
+
+### Credits
+
+- DojoCoder
+- Undead_KYC3
+- btcwrestle
+- ottosch
+- lamanetwork
 
 ## Samourai Dojo v1.29.3
 

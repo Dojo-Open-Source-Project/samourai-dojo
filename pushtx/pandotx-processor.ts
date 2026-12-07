@@ -3,10 +3,10 @@
  * Copyright © 2019 – Katana Cryptographic Ltd. All Rights Reserved.
  */
 
-import * as bitcoin from "bitcoinjs-lib";
 import QuickLRU from "quick-lru";
 import { RPC } from "soroban-client-nodejs";
 import keysFile from "../keys/index.js";
+import * as bitcoin from "../lib/bitcoin/engine.js";
 import network from "../lib/bitcoin/network.js";
 import {
 	createRpcClient,

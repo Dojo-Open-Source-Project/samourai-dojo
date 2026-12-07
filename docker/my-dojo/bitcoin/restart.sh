@@ -23,6 +23,8 @@ bitcoind_options=(
   -minrelaytxfee=$BITCOIND_MIN_RELAY_TX_FEE
   -port=8333
   -proxy="${NET_DOJO_TOR_IPV4}:${TOR_SOCKS_PORT}"
+  # The Tor container manages the onion service; Core does not need its control port.
+  -listenonion=0
   -rpcallowip=0.0.0.0/0
   -rpcbind=$NET_DOJO_BITCOIND_IPV4
   -rpcport=28256

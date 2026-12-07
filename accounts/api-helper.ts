@@ -3,17 +3,14 @@
  * Copyright © 2019 – Katana Cryptographic Ltd. All Rights Reserved.
  */
 
-import * as bitcoin from "bitcoinjs-lib";
 import validator from "validator";
 import addrHelper from "../lib/bitcoin/addresses-helper.js";
+import { addressScript } from "../lib/bitcoin/engine.js";
 import hdaHelper from "../lib/bitcoin/hd-accounts-helper.js";
-import network from "../lib/bitcoin/network.js";
 import errors from "../lib/errors.js";
 import HttpServer from "../lib/http-server/http-server.js";
 import Logger from "../lib/logger.js";
 import WalletEntities from "../lib/wallet/wallet-entities.js";
-
-const activeNet = network.network;
 
 type EntityParams = Partial<
 	Record<"active" | "new" | "pubkey" | "bip49" | "bip84", unknown>
@@ -60,10 +57,7 @@ class ApiHelper {
 							returnValue.updatePubKey(addr, item);
 						else returnValue.addAddress(addr, item);
 					}
-				} else if (
-					bitcoin.address.toOutputScript(item, activeNet) &&
-					!returnValue.hasAddress(item)
-				) {
+				} else if (addressScript(item) && !returnValue.hasAddress(item)) {
 					// Bech32 addresses are managed in lower case
 					if (addrHelper.isBech32(item)) item = item.toLowerCase();
 					returnValue.addAddress(item, false);
