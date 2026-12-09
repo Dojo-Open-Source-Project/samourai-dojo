@@ -25,7 +25,7 @@ importers:
         version: 0.32.103-buildfix.1
       '@hono/node-server':
         specifier: 2.1.11
-        version: 2.1.11(hono@4.13.23)
+        version: 2.1.11(hono@5.0.0)
       '@scure/base':
         specifier: 2.4.0
         version: 2.4.0
@@ -33,8 +33,8 @@ importers:
         specifier: 3.1.1
         version: 3.1.1
       hono:
-        specifier: 4.13.23
-        version: 4.13.23
+        specifier: 5.0.0
+        version: 5.0.0
       lodash.clonedeep:
         specifier: 4.5.0
         version: 4.5.0
@@ -1076,9 +1076,9 @@ packages:
     resolution: {integrity: sha512-3hN7NaskYvMDLQY55gnW3NQ+mesEAepTqlg+VEbj7zzqEMBVNhzcGYYeqFo/TlYz6eQiFcp1HcsCZO+nGgS8zg==}
     engines: {node: '>=6.9.0'}
 
-  hono@4.13.23:
-    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
-    engines: {node: '>=16.9.0'}
+  hono@5.0.0:
+    resolution: {integrity: sha512-+EP4+PFiq78pifh+iQKBQFkavoP37i+ZAPaV1cVdU+fpBRe25Sp1M2pwZb01Ixt5d3GL5Hndtv9V9pGHgw7hxw==}
+    engines: {node: '>=22.12.0'}
 
   iconv-lite@0.7.3:
     resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
@@ -1981,9 +1981,9 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/node-server@2.1.11(hono@5.0.0)':
     dependencies:
-      hono: 4.13.23
+      hono: 5.0.0
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -2550,7 +2550,7 @@ snapshots:
 
   gensync@1.0.0-beta.2: {}
 
-  hono@4.13.23: {}
+  hono@5.0.0: {}
 
   iconv-lite@0.7.3:
     dependencies:

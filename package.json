@@ -30,7 +30,7 @@
 		"@hono/node-server": "2.1.11",
 		"@scure/base": "2.4.0",
 		"async-sema": "3.1.1",
-		"hono": "4.13.23",
+		"hono": "5.0.0",
 		"lodash.clonedeep": "4.5.0",
 		"mariadb": "^3.5.5",
 		"quick-lru": "8.0.0",
