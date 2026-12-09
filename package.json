@@ -6,7 +6,7 @@
 	"type": "module",
 	"scripts": {
 		"build": "node build.mjs",
-		"typecheck": "npm run typecheck:server && npm run typecheck:admin",
+		"typecheck": "pnpm run typecheck:server && pnpm run typecheck:admin",
 		"test": "vitest run",
 		"lint": "biome check .",
 		"lint:fix": "biome check --write --unsafe .",
