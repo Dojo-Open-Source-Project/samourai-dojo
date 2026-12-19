@@ -266,10 +266,7 @@ const defaultConfig: PoolConfig = {
 type DbScalar = string | number | boolean | Date | Buffer | null | undefined;
 type DbQueryValues = unknown;
 type SqlFormatValues =
-	| SqlValue
-	| SqlValue[]
-	| SqlValue[][]
-	| Record<string, SqlValue | SqlValue[]>;
+	SqlValue | SqlValue[] | SqlValue[][] | Record<string, SqlValue | SqlValue[]>;
 type DbConfig = PoolConfig & {
 	host?: string;
 	socketPath?: string;
