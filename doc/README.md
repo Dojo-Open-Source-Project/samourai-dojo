@@ -8,9 +8,15 @@ Endpoint documentation is split into separate files and presented here under spe
 
 Keeps track of HD account balances, represented by `xpub` extended public keys.
 
-### Endpoints
+### WebSocket notifications
+
+[Subscribe to new blocks and wallet transactions](./WEBSOCKET.md) at `/v2/inv` on mainnet or `/test/v2/inv` on testnet with the bundled proxy.
+
+### REST endpoints
 
 - [POST auth/login](./POST_auth_login.md)
+- [POST auth/refresh](./POST_auth_refresh.md)
+- [GET wallet](./GET_wallet.md)
 - [GET multiaddr](./GET_multiaddr.md)
 - [GET unspent](./GET_unspent.md)
 - [GET xpub](./GET_xpub.md)
