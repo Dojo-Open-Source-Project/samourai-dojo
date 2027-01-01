@@ -1,6 +1,6 @@
 {
 	"name": "samourai-dojo",
-	"version": "1.30.0",
+	"version": "1.30.1",
 	"description": "Backend server for Samourai Wallet",
 	"main": "dist/accounts/index.js",
 	"type": "module",
