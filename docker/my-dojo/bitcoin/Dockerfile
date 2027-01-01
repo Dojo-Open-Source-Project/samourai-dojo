@@ -10,7 +10,8 @@ ENV     BITCOIN_FILE_AMD64=bitcoin-${BITCOIN_VERSION}-x86_64-linux-gnu.tar.gz
 ENV     BITCOIN_FILE_ARM64=bitcoin-${BITCOIN_VERSION}-aarch64-linux-gnu.tar.gz
 ENV     BITCOIN_SHASUMS=SHA256SUMS
 ENV     BITCOIN_SHASUMS_ASC=SHA256SUMS.asc
-ENV     BITCOIN_BUILDERS=https://github.com/bitcoin-core/guix.sigs/archive/refs/heads/main.tar.gz
+ENV     BITCOIN_BUILDERS_GIT_REF=f432c43b5fbd6b8355daf36127acb7a73d0308b7
+ENV     BITCOIN_BUILDERS=https://github.com/bitcoin-core/guix.sigs/archive/${BITCOIN_BUILDERS_GIT_REF}.tar.gz
 ENV     BITCOIN_BUILDERS_FILE=builders.tar.gz
 
 
@@ -33,7 +34,7 @@ RUN     set -ex && \
           *) echo >&2 "error: unsupported architecture '$arch' (likely packaging update needed)"; exit 1 ;; \
         esac; \
         wget -qO "$BITCOIN_BUILDERS_FILE" "$BITCOIN_BUILDERS" && \
-        tar --strip-components=1 -xzvf "$BITCOIN_BUILDERS_FILE" guix.sigs-main/builder-keys && \
+        tar --strip-components=1 -xzvf "$BITCOIN_BUILDERS_FILE" guix.sigs-"$BITCOIN_BUILDERS_GIT_REF"/builder-keys && \
         gpg --import builder-keys/* && \
         wget -qO "$BITCOIN_SHASUMS" "$BITCOIN_URL/$BITCOIN_SHASUMS" && \
         wget -qO "$BITCOIN_SHASUMS_ASC" "$BITCOIN_URL/$BITCOIN_SHASUMS_ASC" && \
