@@ -1,16 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api";
-import { btc, errorMessage, History, Rows, Section, useNotice } from "../ui";
+import {
+	btc,
+	errorMessage,
+	History,
+	Rows,
+	SearchForm,
+	Section,
+	useNotice,
+} from "../ui";
 
 export function AddressScreen() {
-	const searchInput = useRef<HTMLInputElement>(null);
-	useEffect(() => {
-		searchInput.current?.focus();
-	}, []);
 	const notice = useNotice();
 	const client = useQueryClient();
-	const [input, setInput] = useState("");
 	const [address, setAddress] = useState("");
 	const [rescanForm, setRescanForm] = useState(false);
 	const info = useQuery({
@@ -46,76 +49,55 @@ export function AddressScreen() {
 		},
 		onError: (error) => notice.show("error", errorMessage(error)),
 	});
-	function search(event: FormEvent) {
-		event.preventDefault();
-		if (!input.trim()) return;
-		setAddress(input.trim());
-		notice.clear();
-	}
 	function reset() {
 		setAddress("");
-		setInput("");
 		setRescanForm(false);
 		notice.clear();
 	}
 	const tracked = info.data?.tracked;
 	return (
 		<div id="addresses-tool">
-			<h1>ADDRESSES TOOL</h1>
-			<div className="box-context">
-				Check if an address is tracked by your Dojo. Import and track a new
-				address. Rescan the full history of an address.
-			</div>
-			<div className="row box-main">
+			<h1>Addresses</h1>
+			<p className="box-context">
+				Check whether your Dojo tracks an address, import it or rescan its
+				history.
+			</p>
+			<div>
 				{!address && (
-					<form
-						id="addresses-tool-search-form"
-						className="fullwidth box"
-						onSubmit={search}
-					>
-						<div className="box-body">
-							<span>Check if </span>
-							<input
-								id="address"
-								ref={searchInput}
-								type="text"
-								placeholder="address"
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
-							/>
-							<span> is tracked by your Dojo </span>
-							<button type="submit" className="btn btn-success">
-								GO
-							</button>
-						</div>
-					</form>
+					<SearchForm
+						id="address"
+						label="Bitcoin address"
+						action="Check address"
+						onSearch={setAddress}
+					/>
 				)}
 				{address && info.isPending && (
-					<div className="fullwidth box">
-						<div className="box-body">Search in progress...</div>
+					<div className="box">
+						<div>Searching…</div>
 					</div>
 				)}
 				{address && info.isError && (
-					<div className="fullwidth box">
-						<div className="box-body">
+					<div className="box">
+						<div>
 							<p role="alert">{errorMessage(info.error)}</p>
-							<button type="button" className="btn btn-success" onClick={reset}>
-								SEARCH ANOTHER ADDRESS
+							<button type="button" className="btn btn-primary" onClick={reset}>
+								Search another address
 							</button>
 						</div>
 					</div>
 				)}
 				{address && info.data && !tracked && (
-					<div id="addresses-tool-import" className="fullwidth box">
-						<div className="box-body">
-							<div>This address isn't tracked by your Dojo.</div>
-							<div className="spacer20" />
-							<div>
-								Do you want to import <span id="import-address">{address}</span>{" "}
-								and track its activity?{" "}
+					<div id="addresses-tool-import" className="box">
+						<div>
+							<p>
+								This address isn’t tracked by your Dojo. Import it to track its
+								activity.
+							</p>
+							<code className="identifier">{address}</code>
+							<div className="actions">
 								<button
 									type="button"
-									className="btn btn-success"
+									className="btn btn-primary"
 									onClick={() => {
 										notice.show(
 											"message",
@@ -125,24 +107,20 @@ export function AddressScreen() {
 									}}
 									disabled={importAddress.isPending}
 								>
-									IMPORT
-								</button>{" "}
-								<button
-									type="button"
-									className="btn btn-success"
-									onClick={reset}
-								>
-									CANCEL
+									Import
+								</button>
+								<button type="button" className="btn" onClick={reset}>
+									Cancel
 								</button>
 							</div>
 						</div>
 					</div>
 				)}
 				{address && tracked && (
-					<div id="addresses-tool-details">
-						<div id="addresses-tool-header" className="row box-main">
-							<div className="fullwidth box">
-								<div id="addr-value" className="box-body center">
+					<div id="addresses-tool-details" className="stack">
+						<div id="addresses-tool-header">
+							<div className="box">
+								<div id="addr-value" className="identifier">
 									{address}
 								</div>
 							</div>
@@ -153,15 +131,14 @@ export function AddressScreen() {
 									? "addresses-rescans-actions"
 									: "addresses-tool-actions"
 							}
-							className="row box-main"
 						>
-							<div className="center">
+							<div className="actions">
 								{rescanForm ? (
 									<>
-										Do you want to rescan this address?{" "}
+										Do you want to rescan this address?
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn btn-primary"
 											disabled={rescan.isPending}
 											onClick={() => {
 												notice.show(
@@ -171,59 +148,52 @@ export function AddressScreen() {
 												rescan.mutate();
 											}}
 										>
-											RESCAN
-										</button>{" "}
+											Rescan
+										</button>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn"
 											onClick={() => setRescanForm(false)}
 										>
-											CANCEL
+											Cancel
 										</button>
 									</>
 								) : (
 									<>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn btn-primary"
 											onClick={() => setRescanForm(true)}
 										>
-											RESCAN THIS ADDRESS
-										</button>{" "}
-										<button
-											type="button"
-											className="btn btn-success"
-											onClick={reset}
-										>
-											SEARCH ANOTHER ADDRESS
+											Rescan address
+										</button>
+										<button type="button" className="btn" onClick={reset}>
+											Search another address
 										</button>
 									</>
 								)}
 							</div>
 						</div>
-						<div id="addresses-tool-details-row1" className="row box-main">
-							<Section id="box-general" title="GENERAL INFO">
+						<div id="addresses-tool-details-row1">
+							<Section id="box-general" title="General information">
 								<Rows
 									rows={[
 										["Balance", btc(info.data?.balance)],
-										["Number of Txs", info.data?.n_tx],
+										["Transactions", info.data?.n_tx],
 										[
-											"Number of UTXOs",
-											wallet.data?.unspent_outputs?.length ?? "-",
+											"Unspent outputs",
+											wallet.data?.unspent_outputs?.length ?? "—",
 										],
 										[
-											"Segwit",
-											<span
-												key="segwit"
-												style={{
-													color: info.data?.segwit ? "#76d776" : "#f77c7c",
-												}}
-											>
-												{info.data?.segwit ? "✓" : "-"}
-											</span>,
+											"SegWit",
+											info.data?.segwit == null
+												? "—"
+												: info.data.segwit
+													? "Yes"
+													: "No",
 										],
 										[
-											"Address Type",
+											"Address type",
 											info.data?.type === "hd"
 												? "Derived from an XPUB"
 												: "Loose address",
@@ -233,37 +203,34 @@ export function AddressScreen() {
 							</Section>
 						</div>
 						{info.data?.type === "hd" && (
-							<div id="addresses-tool-details-row2" className="row box-main">
-								<Section id="box-hd" title="DERIVATION INFO">
-									<table>
-										<tbody>
-											<tr>
-												<td className="table-label">Derivation path</td>
-												<td className="table-value">{info.data?.path}</td>
-											</tr>
-											<tr>
-												<td className="table-label" colSpan={2}>
-													Derived from
-												</td>
-											</tr>
-											<tr>
-												<td id="addr-xpub" colSpan={2}>
-													{info.data?.xpub}
-												</td>
-											</tr>
-										</tbody>
-									</table>
+							<div id="addresses-tool-details-row2">
+								<Section id="box-hd" title="Derivation">
+									<Rows
+										rows={[
+											["Derivation path", info.data?.path],
+											[
+												"Derived from",
+												<code key="xpub">{info.data?.xpub}</code>,
+											],
+										]}
+									/>
 								</Section>
 							</div>
 						)}
-						<History
-							id="addresses-tool-details-row3"
-							txs={wallet.data?.txs}
-							utxos={wallet.data?.unspent_outputs?.toSorted(
-								(a, b) => a.confirmations - b.confirmations,
-							)}
-							explorer={pairing.data?.explorer}
-						/>
+						{wallet.isPending ? (
+							<p role="status">Loading history…</p>
+						) : wallet.isError ? (
+							<p role="alert">{errorMessage(wallet.error)}</p>
+						) : (
+							<History
+								id="addresses-tool-details-row3"
+								txs={wallet.data?.txs}
+								utxos={wallet.data?.unspent_outputs?.toSorted(
+									(a, b) => a.confirmations - b.confirmations,
+								)}
+								explorer={pairing.data?.explorer}
+							/>
+						)}
 					</div>
 				)}
 			</div>
@@ -272,13 +239,8 @@ export function AddressScreen() {
 }
 
 export function XpubScreen() {
-	const searchInput = useRef<HTMLInputElement>(null);
-	useEffect(() => {
-		searchInput.current?.focus();
-	}, []);
 	const notice = useNotice();
 	const client = useQueryClient();
-	const [input, setInput] = useState("");
 	const [xpub, setXpub] = useState("");
 	const [mode, setMode] = useState<
 		"view" | "import" | "retype" | "rescan" | "delete" | "export"
@@ -352,7 +314,7 @@ export function XpubScreen() {
 		onSuccess: () => {
 			client.removeQueries({ queryKey: ["xpub-import-status", xpub] });
 			setWaiting(true);
-			notice.show("message", "Processing xpub import. Please wait...");
+			notice.show("message", "Processing XPUB import. Please wait...");
 		},
 		onError: (error) => notice.show("error", errorMessage(error)),
 	});
@@ -362,7 +324,7 @@ export function XpubScreen() {
 		onSuccess: () => {
 			client.removeQueries({ queryKey: ["xpub-import-status", xpub] });
 			setWaiting(true);
-			notice.show("message", "Processing xpub rescan. Please wait...");
+			notice.show("message", "Processing XPUB rescan. Please wait...");
 		},
 		onError: (error) => notice.show("error", errorMessage(error)),
 	});
@@ -370,7 +332,7 @@ export function XpubScreen() {
 		mutationFn: () => api.xpubDelete(xpub),
 		onSuccess: () => {
 			reset();
-			notice.show("info", "Xpub successfully deleted");
+			notice.show("info", "XPUB deleted");
 		},
 		onError: (error) => notice.show("error", errorMessage(error)),
 	});
@@ -402,16 +364,8 @@ export function XpubScreen() {
 		},
 		onError: (error) => notice.show("error", errorMessage(error)),
 	});
-	function search(event: FormEvent) {
-		event.preventDefault();
-		if (!input.trim()) return;
-		setXpub(input.trim());
-		setMode("view");
-		notice.clear();
-	}
 	function reset() {
 		setXpub("");
-		setInput("");
 		setMode("view");
 		setWaiting(false);
 		notice.clear();
@@ -428,53 +382,38 @@ export function XpubScreen() {
 		indexerType === "local_rest_indexer";
 	return (
 		<div id="xpubs-tool">
-			<h1>XPUBS TOOL</h1>
-			<div className="box-context">
-				Check if a XPUB is tracked by your Dojo. Import and track a new XPUB.
-				Rescan the full history of a XPUB.
-			</div>
-			<div className="row box-main">
+			<h1>XPUBs</h1>
+			<p className="box-context">
+				Check tracking, import an extended public key or manage its transaction
+				history.
+			</p>
+			<div>
 				{!xpub && (
-					<form
-						id="xpubs-tool-search-form"
-						className="fullwidth box"
-						onSubmit={search}
-					>
-						<div className="box-body">
-							Check if{" "}
-							<input
-								id="xpub"
-								ref={searchInput}
-								type="text"
-								placeholder="XPUB"
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
-							/>{" "}
-							is tracked by your Dojo{" "}
-							<button type="submit" className="btn btn-success">
-								GO
-							</button>
-						</div>
-					</form>
+					<SearchForm
+						id="xpub"
+						label="Extended public key (XPUB)"
+						action="Check XPUB"
+						onSearch={setXpub}
+					/>
 				)}
 				{xpub && info.isPending && (
-					<div className="fullwidth box">
-						<div className="box-body">Search in progress...</div>
+					<div className="box">
+						<div>Searching…</div>
 					</div>
 				)}
 				{xpub && info.isError && (
-					<div className="fullwidth box">
-						<div className="box-body">
+					<div className="box">
+						<div>
 							<p role="alert">{errorMessage(info.error)}</p>
-							<button type="button" className="btn btn-success" onClick={reset}>
-								SEARCH ANOTHER XPUB
+							<button type="button" className="btn btn-primary" onClick={reset}>
+								Search another XPUB
 							</button>
 						</div>
 					</div>
 				)}
 				{showImport && (
-					<div id="xpubs-tool-import" className="fullwidth box">
-						<div className="box-body">
+					<div id="xpubs-tool-import" className="box">
+						<div>
 							{mode === "retype" ? (
 								<div>
 									Do you want to reimport this XPUB with a new derivation type?
@@ -497,41 +436,46 @@ export function XpubScreen() {
 									and track its activity?
 								</div>
 							)}
-							<div className="spacer20" />
-							Import "{xpub.slice(0, 20)}...{xpub.slice(-20)}" with a{" "}
-							<select
-								value={derivation}
-								onChange={(e) => setDerivation(e.target.value)}
-							>
-								<option value="auto">auto</option>
-								<option value="bip44">BIP44</option>
-								<option value="bip49">BIP49</option>
-								<option value="bip84">BIP84</option>
-							</select>{" "}
-							derivation{" "}
-							<button
-								type="button"
-								className="btn btn-success"
-								disabled={waiting || importXpub.isPending}
-								onClick={() => importXpub.mutate()}
-							>
-								IMPORT
-							</button>{" "}
-							<button
-								type="button"
-								className="btn btn-success"
-								onClick={() => (mode === "retype" ? setMode("view") : reset())}
-							>
-								CANCEL
-							</button>
+							<code className="identifier">{xpub}</code>
+							<div className="actions">
+								<label>
+									Derivation
+									<select
+										value={derivation}
+										onChange={(e) => setDerivation(e.target.value)}
+									>
+										<option value="auto">Auto</option>
+										<option value="bip44">BIP44</option>
+										<option value="bip49">BIP49</option>
+										<option value="bip84">BIP84</option>
+									</select>
+								</label>
+								<button
+									type="button"
+									className="btn btn-primary"
+									disabled={waiting || importXpub.isPending}
+									onClick={() => importXpub.mutate()}
+								>
+									Import
+								</button>
+								<button
+									type="button"
+									className="btn"
+									onClick={() =>
+										mode === "retype" ? setMode("view") : reset()
+									}
+								>
+									Cancel
+								</button>
+							</div>
 						</div>
 					</div>
 				)}
 				{showDetails && (
-					<div id="xpubs-tool-details">
-						<div id="xpubs-tool-header" className="row box-main">
-							<div className="fullwidth box">
-								<div id="xpub-value" className="box-body center">
+					<div id="xpubs-tool-details" className="stack">
+						<div id="xpubs-tool-header">
+							<div className="box">
+								<div id="xpub-value" className="identifier">
 									{xpub}
 								</div>
 							</div>
@@ -546,210 +490,188 @@ export function XpubScreen() {
 											? "xpubs-export-actions"
 											: "xpubs-tool-actions"
 							}
-							className="row box-main"
 						>
-							<div className="center">
+							<div className="actions">
 								{mode === "view" ? (
 									<>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn btn-primary"
 											onClick={() => setMode("rescan")}
 										>
-											RESCAN
-										</button>{" "}
+											Rescan
+										</button>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn"
 											onClick={() => setMode("retype")}
 										>
-											RETYPE
-										</button>{" "}
+											Retype
+										</button>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn btn-danger"
 											onClick={() => setMode("delete")}
 										>
-											DELETE
-										</button>{" "}
+											Delete
+										</button>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn"
 											onClick={() => setMode("export")}
 										>
-											CSV EXPORT
-										</button>{" "}
-										<button
-											type="button"
-											className="btn btn-success"
-											onClick={reset}
-										>
-											SEARCH ANOTHER XPUB
+											Export CSV
+										</button>
+										<button type="button" className="btn" onClick={reset}>
+											Search another XPUB
 										</button>
 									</>
 								) : mode === "rescan" ? (
 									<>
-										Rescan this XPUB starting at index{" "}
-										<input
-											type="text"
-											placeholder="index"
-											value={startIndex}
-											onChange={(e) => setStartIndex(e.target.value)}
-										/>{" "}
-										with a lookahead of{" "}
-										<input
-											type="text"
-											placeholder="#addresses"
-											value={lookahead}
-											disabled={disableLookahead}
-											onChange={(e) => setLookahead(e.target.value)}
-										/>{" "}
-										addresses{" "}
+										<label>
+											Start index
+											<input
+												type="text"
+												placeholder="index"
+												value={startIndex}
+												onChange={(e) => setStartIndex(e.target.value)}
+											/>
+										</label>
+										<label>
+											Lookahead (addresses)
+											<input
+												type="text"
+												placeholder="#addresses"
+												value={lookahead}
+												disabled={disableLookahead}
+												onChange={(e) => setLookahead(e.target.value)}
+											/>
+										</label>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn btn-primary"
 											disabled={waiting || rescan.isPending}
 											onClick={() => rescan.mutate()}
 										>
-											RESCAN
-										</button>{" "}
+											Rescan
+										</button>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn"
 											onClick={() => setMode("view")}
 										>
-											CANCEL
+											Cancel
 										</button>
 									</>
 								) : mode === "delete" ? (
 									<>
-										Do you want to delete this XPUB?{" "}
+										Do you want to delete this XPUB?
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn btn-danger"
 											disabled={remove.isPending}
 											onClick={() => remove.mutate()}
 										>
-											DELETE
-										</button>{" "}
+											Delete
+										</button>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn"
 											onClick={() => setMode("view")}
 										>
-											CANCEL
+											Cancel
 										</button>
 									</>
 								) : (
 									<>
-										Do you want to export a list of{" "}
-										<select
-											value={exportType}
-											onChange={(e) => setExportType(e.target.value)}
-										>
-											<option value="full">all the transactions</option>
-											<option value="notNull">
-												the transactions modifying the balance
-											</option>
-										</select>{" "}
-										of this XPUB?{" "}
+										<label>
+											Transactions to export
+											<select
+												value={exportType}
+												onChange={(e) => setExportType(e.target.value)}
+											>
+												<option value="full">All transactions</option>
+												<option value="notNull">Balance changes only</option>
+											</select>
+										</label>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn btn-primary"
 											disabled={exportHistory.isPending}
 											onClick={() => exportHistory.mutate()}
 										>
-											EXPORT
-										</button>{" "}
+											Export
+										</button>
 										<button
 											type="button"
-											className="btn btn-success"
+											className="btn"
 											onClick={() => setMode("view")}
 										>
-											CANCEL
+											Cancel
 										</button>
 									</>
 								)}
 							</div>
 						</div>
-						<div id="xpubs-tool-details-row1" className="row box-main">
-							<Section
-								id="box-general"
-								title="GENERAL INFO"
-								className="halfwidth-left"
-							>
+						<div id="xpubs-tool-details-row1" className="columns">
+							<Section id="box-general" title="General information">
 								<Rows
 									rows={[
-										["Derivation Type", info.data?.derivation],
+										["Derivation type", info.data?.derivation],
 										["Balance", btc(info.data?.balance)],
-										["Number of Txs", info.data?.n_tx],
+										["Transactions", info.data?.n_tx],
 										[
-											"Number of UTXOs",
-											wallet.data?.unspent_outputs?.length ?? "-",
+											"Unspent outputs",
+											wallet.data?.unspent_outputs?.length ?? "—",
 										],
 										["Tracked since", info.data?.created],
 									]}
 								/>
 							</Section>
-							<Section
-								id="box-derivation"
-								title="XPUB DERIVATION INFO"
-								className="halfwidth-right"
-							>
-								<table>
+							<Section id="box-derivation" title="XPUB derivation">
+								<Rows
+									rows={[
+										["Account", info.data?.account],
+										["Depth", info.data?.depth],
+									]}
+								/>
+								<table className="indices">
+									<thead>
+										<tr>
+											<th>Index</th>
+											<th>External</th>
+											<th>Internal</th>
+										</tr>
+									</thead>
 									<tbody>
 										<tr>
-											<td className="table-label">Account</td>
-											<td className="table-value">{info.data?.account}</td>
-											<td className="table-label">Depth</td>
-											<td className="table-value">{info.data?.depth}</td>
+											<th scope="row">First unused</th>
+											<td>{info.data?.unused?.external ?? "—"}</td>
+											<td>{info.data?.unused?.internal ?? "—"}</td>
+										</tr>
+										<tr>
+											<th scope="row">Last derived</th>
+											<td>{info.data?.derived?.external ?? "—"}</td>
+											<td>{info.data?.derived?.internal ?? "—"}</td>
 										</tr>
 									</tbody>
 								</table>
-								<div className="spacer10" />
-								<table id="table-deriv-idx">
-									<tbody>
-										<tr>
-											<td className="table-label" colSpan={2}>
-												First unused indices
-											</td>
-											<td className="table-label" colSpan={2}>
-												Last derived indices
-											</td>
-										</tr>
-										<tr>
-											<td className="table-label">External</td>
-											<td className="table-value">
-												{info.data?.unused?.external}
-											</td>
-											<td className="table-label">External</td>
-											<td className="table-value">
-												{info.data?.derived?.external}
-											</td>
-										</tr>
-										<tr>
-											<td className="table-label">Internal</td>
-											<td className="table-value">
-												{info.data?.unused?.internal}
-											</td>
-											<td className="table-label">Internal</td>
-											<td className="table-value">
-												{info.data?.derived?.internal}
-											</td>
-										</tr>
-									</tbody>
-								</table>
-								<div className="spacer10" />
 							</Section>
 						</div>
-						<History
-							id="xpubs-tool-details-row2"
-							txs={wallet.data?.txs}
-							utxos={wallet.data?.unspent_outputs?.toSorted(
-								(a, b) => a.confirmations - b.confirmations,
-							)}
-							explorer={pairing.data?.explorer}
-						/>
+						{wallet.isPending ? (
+							<p role="status">Loading history…</p>
+						) : wallet.isError ? (
+							<p role="alert">{errorMessage(wallet.error)}</p>
+						) : (
+							<History
+								id="xpubs-tool-details-row2"
+								txs={wallet.data?.txs}
+								utxos={wallet.data?.unspent_outputs?.toSorted(
+									(a, b) => a.confirmations - b.confirmations,
+								)}
+								explorer={pairing.data?.explorer}
+							/>
+						)}
 					</div>
 				)}
 			</div>

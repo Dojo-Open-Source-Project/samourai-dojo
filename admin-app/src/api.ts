@@ -73,9 +73,10 @@ export type ApiKey = {
 	expiresAt: string;
 };
 export type Status = {
-	uptime?: number;
-	blocks?: number;
-	indexer?: { maxHeight?: number; type?: string; url?: string };
+	ws?: { clients: number };
+	uptime?: string;
+	blocks?: number | null;
+	indexer?: { maxHeight?: number | null; type?: string; url?: string | null };
 };
 export type PushStatus = {
 	data: {

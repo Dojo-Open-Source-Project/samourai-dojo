@@ -7,6 +7,7 @@ import {
 	useState,
 } from "react";
 import { type ApiKey, api, pairingPayload } from "../api";
+import { Icon } from "../Icon";
 import { errorMessage, Qr, useNotice } from "../ui";
 
 export function PairingScreen() {
@@ -27,43 +28,29 @@ export function PairingScreen() {
 	}
 	return (
 		<div id="pairing">
-			<h1>PAIRING</h1>
-			<div className="box-context">
-				Pair your wallet to your Dojo and to your Block Explorer with a simple
-				QRCode.
-			</div>
-			<div className="row box-main">
-				<div id="dojo-pairing" className="fullwidth box pairing-box">
-					<div className="pairing-qr-col">
-						<div className="center">Scan this QRCode with your wallet</div>
-						<div className="spacer10" />
-						<div id="qr-container">
-							<div id="qr-pairing">{value && <Qr value={value} />}</div>
-						</div>
-					</div>
-					<div className="pairing-payload-col">
-						<div className="pairing-payload-label">PAIRING PAYLOAD</div>
+			<h1>Pairing</h1>
+			<p className="box-context">
+				Scan the QR code with your wallet to connect to your Dojo and block
+				explorer.
+			</p>
+			{query.isPending && <p role="status">Loading pairing details…</p>}
+			{payload && (
+				<div className="box pairing-box">
+					<Qr value={value} />
+					<div>
+						<label htmlFor="dojo-pairing-payload">Pairing payload</label>
 						<textarea
 							id="dojo-pairing-payload"
-							className="payload-textarea"
 							rows={10}
 							readOnly
-							value={payload ? JSON.stringify(payload, null, 4) : ""}
+							value={JSON.stringify(payload, null, 4)}
 						/>
-						<div className="spacer10" />
-						<div className="pairing-actions">
-							<button
-								type="button"
-								className="btn btn-primary"
-								onClick={copy}
-								disabled={!payload}
-							>
-								Copy Payload
-							</button>
-						</div>
+						<button type="button" className="btn btn-primary" onClick={copy}>
+							<Icon name="copy" /> Copy payload
+						</button>
 					</div>
 				</div>
-			</div>
+			)}
 			{query.isError && (
 				<div role="alert" className="msg-error">
 					{errorMessage(query.error)}
@@ -104,11 +91,13 @@ function KeyDialog({
 	close,
 	submit,
 	pending,
+	error,
 }: {
 	selected?: ApiKey;
 	close: () => void;
 	submit: (data: { label: string; expiresAt: Date; active: boolean }) => void;
 	pending: boolean;
+	error: Error | null;
 }) {
 	const [label, setLabel] = useState(selected?.label ?? "");
 	const [expiresAt, setExpiresAt] = useState(
@@ -144,7 +133,7 @@ function KeyDialog({
 							onChange={(e) => setLabel(e.target.value)}
 						/>
 					</div>
-					<div className="spacer10" />
+
 					<div className="form-group">
 						<label htmlFor="api-key-expiration">Expiration</label>
 						<input
@@ -169,7 +158,8 @@ function KeyDialog({
 						</div>
 					)}
 				</div>
-				<div className="dialog-footer text-center">
+				{error && <p role="alert">{errorMessage(error)}</p>}
+				<div className="dialog-footer">
 					<button type="button" className="btn" onClick={close}>
 						Cancel
 					</button>
@@ -202,7 +192,6 @@ export function ApiKeysScreen() {
 			setDialog(null);
 			notice.show("info", "API key created successfully");
 		},
-		onError: (error) => notice.show("error", errorMessage(error)),
 	});
 	const update = useMutation({
 		mutationFn: ({
@@ -217,7 +206,6 @@ export function ApiKeysScreen() {
 			setDialog(null);
 			notice.show("info", "API key updated successfully");
 		},
-		onError: (error) => notice.show("error", errorMessage(error)),
 	});
 	const remove = useMutation({
 		mutationFn: api.deleteKey,
@@ -232,121 +220,116 @@ export function ApiKeysScreen() {
 			? pairingPayload(pairing.data, selected.apikey)
 			: null;
 	return (
-		<div id="pairing">
-			<h1>API KEYS</h1>
-			<div className="box-context">
-				Provide other users an ability to connect to your Dojo.
+		<div id="api-keys">
+			<div className="page-heading">
+				<h1>API keys</h1>
+				<button
+					type="button"
+					className="btn btn-primary"
+					onClick={() => {
+						create.reset();
+						setSelected(undefined);
+						setDialog("new");
+					}}
+				>
+					<Icon name="plus" />
+					New API key
+				</button>
 			</div>
-			<div className="row box-main">
-				<div id="dojo-api-keys" className="fullwidth box">
-					<div className="box-header">Your API keys</div>
-					<div className="spacer10" />
-					<div className="box-body fullwidth">
-						<div className="spacer10" />
-						<div id="api-key-container">
-							{keys.isError ? (
-								<div role="alert" className="msg-error">
-									{errorMessage(keys.error)}
-								</div>
-							) : keys.isPending ? (
-								"Loading API keys..."
-							) : keys.data.length === 0 ? (
-								"No API keys found"
-							) : (
-								<table className="table">
-									<thead>
-										<tr>
-											<th>Label</th>
-											<th>Created</th>
-											<th>Expires</th>
-											<th>State</th>
-											<th />
-										</tr>
-									</thead>
-									<tbody>
-										{keys.data.map((key) => {
-											const expired =
-												new Date(key.expiresAt).getTime() < Date.now();
-											return (
-												<tr key={key.apikeyID}>
-													<td>
-														<a
-															href={`#api-key-${key.apikeyID}`}
-															onClick={(e) => {
-																e.preventDefault();
-																setSelected(key);
-																setDialog("pairing");
-															}}
-														>
-															{key.label}
-														</a>
-													</td>
-													<td>{new Date(key.createdAt).toUTCString()}</td>
-													<td className={expired ? "text-danger" : ""}>
-														{new Date(key.expiresAt).toUTCString()}
-													</td>
-													<td>
-														<span
-															className={`chip ${expired ? "chip-ko" : key.active ? "chip-ok" : "chip-warn"}`}
-														>
-															{expired
-																? "EXPIRED"
-																: key.active
-																	? "ACTIVE"
-																	: "DISABLED"}
-														</span>
-													</td>
-													<td>
-														<div className="btn-group">
-															<button
-																type="button"
-																className="btn btn-success btn-sm"
-																onClick={() => {
-																	setSelected(key);
-																	setDialog("edit");
-																}}
-															>
-																Edit
-															</button>
-															<button
-																type="button"
-																className="btn btn-danger btn-sm"
-																onClick={() => {
-																	if (
-																		window.confirm(
-																			"Are you sure you want to delete this API key?",
-																		)
-																	)
-																		remove.mutate(key.apikey);
-																}}
-															>
-																Delete
-															</button>
-														</div>
-													</td>
-												</tr>
-											);
-										})}
-									</tbody>
-								</table>
-							)}
-						</div>
-						<div className="spacer10" />
-						<div className="text-center">
-							<button
-								type="button"
-								className="btn btn-success"
-								onClick={() => {
-									setSelected(undefined);
-									setDialog("new");
-								}}
-							>
-								New API key
-							</button>
-						</div>
-						<div className="spacer10" />
+			<p className="box-context">Select a key to show its pairing code.</p>
+			<div className="box key-list">
+				{keys.isError ? (
+					<div role="alert" className="msg-error">
+						{errorMessage(keys.error)}
 					</div>
-				</div>
+				) : keys.isPending ? (
+					"Loading API keys..."
+				) : keys.data.length === 0 ? (
+					"No API keys found"
+				) : (
+					<table className="keys">
+						<thead>
+							<tr>
+								<th>Label</th>
+								<th>Created</th>
+								<th>Expires</th>
+								<th>State</th>
+								<th />
+							</tr>
+						</thead>
+						<tbody>
+							{keys.data.map((key) => {
+								const expired = new Date(key.expiresAt).getTime() < Date.now();
+								return (
+									<tr key={key.apikeyID}>
+										<td>
+											<button
+												type="button"
+												className="link"
+												onClick={() => {
+													setSelected(key);
+													setDialog("pairing");
+												}}
+											>
+												{key.label}
+											</button>
+										</td>
+										<td data-label="Created">
+											{new Date(key.createdAt).toUTCString()}
+										</td>
+										<td
+											data-label="Expires"
+											className={expired ? "text-danger" : ""}
+										>
+											{new Date(key.expiresAt).toUTCString()}
+										</td>
+										<td data-label="State">
+											<span
+												className={`chip ${expired ? "chip-ko" : key.active ? "chip-ok" : "chip-warn"}`}
+											>
+												{expired
+													? "Expired"
+													: key.active
+														? "Active"
+														: "Disabled"}
+											</span>
+										</td>
+										<td>
+											<div className="btn-group">
+												<button
+													type="button"
+													className="btn"
+													onClick={() => {
+														setSelected(key);
+														update.reset();
+														setDialog("edit");
+													}}
+												>
+													Edit
+												</button>
+												<button
+													type="button"
+													className="btn btn-danger"
+													disabled={remove.isPending}
+													onClick={() => {
+														if (
+															window.confirm(
+																"Are you sure you want to delete this API key?",
+															)
+														)
+															remove.mutate(key.apikey);
+													}}
+												>
+													Delete
+												</button>
+											</div>
+										</td>
+									</tr>
+								);
+							})}
+						</tbody>
+					</table>
+				)}
 			</div>
 			{(dialog === "new" || dialog === "edit") && (
 				<KeyDialog
@@ -354,6 +337,7 @@ export function ApiKeysScreen() {
 					selected={dialog === "edit" ? selected : undefined}
 					close={() => setDialog(null)}
 					pending={create.isPending || update.isPending}
+					error={dialog === "new" ? create.error : update.error}
 					submit={(data) =>
 						dialog === "edit" && selected
 							? update.mutate({ key: selected.apikey, data })
@@ -367,22 +351,24 @@ export function ApiKeysScreen() {
 						<h2 id="pairing-heading">{selected.label}</h2>
 					</div>
 					<div className="dialog-body">
-						<div className="center">
+						<div className="dialog-qr">
+							{pairing.isError && (
+								<p role="alert">{errorMessage(pairing.error)}</p>
+							)}
 							{paired && <Qr value={JSON.stringify(paired)} />}
 						</div>
-						<div className="spacer10" />
+
 						<textarea
-							className="payload-textarea"
+							aria-label="Pairing payload"
 							rows={10}
 							readOnly
 							value={paired ? JSON.stringify(paired, null, 4) : ""}
 						/>
-						<div className="spacer10" />
 					</div>
-					<div className="dialog-footer text-center">
+					<div className="dialog-footer">
 						<button
 							type="button"
-							className="btn btn-default"
+							className="btn"
 							onClick={() => setDialog(null)}
 						>
 							Close

@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, refreshAccessToken } from "../api";
 import { authenticated, clearTokens, refreshNeeded } from "../auth";
+import { Icon } from "../Icon";
+import { Masthead } from "../Masthead";
 import { queryClient } from "../query";
 import {
 	BlocksRescanScreen,
@@ -16,47 +18,26 @@ import { WelcomeScreen } from "../screens/Welcome";
 import { NoticeProvider, useNotice } from "../ui";
 
 export const Route = createFileRoute("/dmt")({ component: DashboardPage });
-type Tab =
-	| "status"
-	| "pushtx"
-	| "pairing"
-	| "api-keys"
-	| "xpubs-tools"
-	| "addresses-tools"
-	| "txs-tools"
-	| "blocks-rescan"
-	| "help-dmt";
-const groups: { title: string; tabs: [Tab, string][] }[] = [
-	{
-		title: "MONITORING",
-		tabs: [
-			["status", "DOJO STATUS"],
-			["pushtx", "PUSHTX STATUS"],
-		],
-	},
-	{
-		title: "TOOLS",
-		tabs: [
-			["pairing", "PAIRING"],
-			["api-keys", "API KEYS"],
-			["xpubs-tools", "XPUBS TOOL"],
-			["addresses-tools", "ADDRESSES TOOL"],
-			["txs-tools", "TRANSACTIONS TOOL"],
-			["blocks-rescan", "BLOCKS RESCAN"],
-		],
-	},
-	{ title: "HELP", tabs: [["help-dmt", "HELP DMT"]] },
-];
+const primary = [
+	["status", "Dojo status"],
+	["pushtx", "PushTx"],
+	["pairing", "Pairing"],
+] as const;
+const tools = [
+	["api-keys", "API keys"],
+	["xpubs-tools", "XPUBs"],
+	["addresses-tools", "Addresses"],
+	["txs-tools", "Transactions"],
+	["blocks-rescan", "Block rescan"],
+	["help-dmt", "Help"],
+] as const;
+type Tab = (typeof primary | typeof tools)[number][0];
+
 function initialTab(): Tab {
 	const stored = sessionStorage.getItem("activeTab")?.replace("#link-", "");
-	return groups.flatMap((group) => group.tabs).some(([id]) => id === stored)
-		? (stored as Tab)
-		: "status";
+	return [...primary, ...tools].find(([id]) => id === stored)?.[0] ?? "status";
 }
 function DashboardPage() {
-	useEffect(() => {
-		document.body.className = "dmt";
-	}, []);
 	return (
 		<NoticeProvider>
 			<Dashboard />
@@ -67,7 +48,7 @@ function Dashboard() {
 	const navigate = useNavigate();
 	const notice = useNotice();
 	const [tab, setTab] = useState<Tab>(initialTab);
-	const [menuOpen, setMenuOpen] = useState(false);
+	const menu = useRef<HTMLDetailsElement>(null);
 	const push = useQuery({
 		queryKey: ["push-status"],
 		queryFn: ({ signal }) => api.pushStatus(signal),
@@ -109,18 +90,31 @@ function Dashboard() {
 		return () => window.clearInterval(timer);
 	}, []);
 	useEffect(() => {
-		document.body.style.overflow = menuOpen ? "hidden" : "";
+		function dismiss(event: Event) {
+			if (menu.current?.open && !menu.current.contains(event.target as Node)) {
+				menu.current.open = false;
+			}
+		}
+		document.addEventListener("pointerdown", dismiss);
+		document.addEventListener("focusin", dismiss);
 		return () => {
-			document.body.style.overflow = "";
+			document.removeEventListener("pointerdown", dismiss);
+			document.removeEventListener("focusin", dismiss);
 		};
-	}, [menuOpen]);
+	}, []);
+	function closeMenu() {
+		if (!menu.current?.open) return;
+		menu.current.open = false;
+		menu.current.querySelector("summary")?.focus();
+	}
 	function select(next: Tab) {
 		setTab(next);
 		sessionStorage.setItem("activeTab", `#link-${next}`);
-		setMenuOpen(false);
+		closeMenu();
+		window.scrollTo(0, 0);
 		notice.clear();
 	}
-	const sync = push.data?.data.bitcoind;
+	const sync = push.data?.data?.bitcoind;
 	const screen = {
 		status: <StatusScreen />,
 		pushtx: <PushTxScreen />,
@@ -132,142 +126,73 @@ function Dashboard() {
 		"blocks-rescan": <BlocksRescanScreen />,
 		"help-dmt": <WelcomeScreen />,
 	}[tab];
+	function destination([id, label]: readonly [Tab, string]) {
+		return (
+			<button
+				key={id}
+				type="button"
+				id={`link-${id}`}
+				aria-current={id === tab ? "page" : undefined}
+				onClick={() => select(id)}
+			>
+				{label}
+			</button>
+		);
+	}
+	const connected = !push.isError && sync && sync.blocks >= 0;
 	return (
-		<div id="top-container" className="container-fluid">
-			<div id="body" className="row">
-				<button
-					type="button"
-					id="mobile-menu-overlay"
-					className={`mobile-menu-overlay ${menuOpen ? "active" : ""}`}
-					aria-label="Close menu"
-					onClick={() => setMenuOpen(false)}
-				/>
-				<div id="menu" className={`col-xs-2 ${menuOpen ? "active" : ""}`}>
-					<div id="brand" className="brand">
-						<div className="brand-tile">
-							<img
-								src="/admin/icons/dojo.svg"
-								className="brand-tile-icon"
-								alt=""
-							/>
-						</div>
-						<div className="brand-wordmark">
-							<div className="brand-name">DOJO</div>
-							<div className="brand-subtitle">MAINTENANCE TOOL</div>
-							<div id="dojo-version" className="beta">
-								{pairing.data?.pairing?.version
-									? `v${pairing.data.pairing.version}`
-									: ""}
-							</div>
-						</div>
-					</div>
-					{groups.map((group, i) => (
-						<div key={group.title}>
-							<div className="title">
-								<h1>{group.title}</h1>
-							</div>
-							<ul
-								className="nav nav-pills nav-stacked"
-								id={`tab-menu_list${i || ""}`}
-							>
-								{group.tabs.map(([id, label]) => (
-									<li
-										key={id}
-										id={`link-${id}`}
-										className={tab === id ? "active" : ""}
-									>
-										<a
-											href={`#screen-${id}`}
-											onClick={(event) => {
-												event.preventDefault();
-												select(id as Tab);
-											}}
-										>
-											{label}
-										</a>
-									</li>
-								))}
-								{group.title === "HELP" && (
-									<>
-										<li>
-											<a
-												href="https://t.me/samourai_dojo"
-												target="_blank"
-												rel="noreferrer"
-											>
-												DOJO TELEGRAM CHAT
-											</a>
-										</li>
-										<li>
-											<a
-												href="https://t.me/SamouraiWallet"
-												target="_blank"
-												rel="noreferrer"
-											>
-												SAMOURAI TELEGRAM CHAT
-											</a>
-										</li>
-									</>
-								)}
-							</ul>
-							<div className="spacer20" />
-						</div>
-					))}
-				</div>
-				<div id="menu-spacer" className="col-xs-1" />
-				<div id="content-col" className="col-xs-9">
-					<div id="header" className="row">
-						<div className="col-xs-2">
-							<button
-								type="button"
-								id="mobile-menu-toggle"
-								className={`mobile-menu-btn ${menuOpen ? "active" : ""}`}
-								aria-label="Toggle menu"
-								aria-expanded={menuOpen}
-								onClick={() => setMenuOpen(!menuOpen)}
-							>
-								<span />
-								<span />
-								<span />
-							</button>
-						</div>
-						<div className="col-xs-10 header-right">
-							<span
-								id="sync-indicator"
-								className="sync-indicator"
-								data-state={push.isError ? "ko" : sync ? "ok" : "idle"}
-							>
-								<span className="sync-dot" />
-								<span>
-									SYNCED ·{" "}
-									<span id="sync-block-height">{sync?.blocks ?? "—"}</span>
-								</span>
-							</span>
-							<span id="sync-network" className="sync-network">
-								{sync?.testnet ? "TESTNET" : "MAINNET"}
-							</span>
+		<>
+			<Masthead logout={logout} version={pairing.data?.pairing?.version}>
+				<nav aria-label="Maintenance">
+					{primary.map(destination)}
+					<details
+						ref={menu}
+						className={tools.some(([id]) => id === tab) ? "current" : ""}
+						onKeyDown={(event) => {
+							if (event.key === "Escape") closeMenu();
+						}}
+					>
+						<summary>
+							Tools <Icon name="down" />
+						</summary>
+						<div className="menu">
+							{tools.map(destination)}
 							<a
-								id="btn-logout"
-								href="/admin/"
-								title="DISCONNECT"
-								onClick={(event) => {
-									event.preventDefault();
-									logout();
-								}}
+								href="https://t.me/samourai_dojo"
+								target="_blank"
+								rel="noreferrer"
 							>
-								<img
-									src="/admin/icons/ic_power_settings_new_white_24dp_1x.png"
-									className="mini-icon"
-									alt="Disconnect"
-								/>
+								Dojo Telegram
+							</a>
+							<a
+								href="https://t.me/SamouraiWallet"
+								target="_blank"
+								rel="noreferrer"
+							>
+								Samourai Telegram
 							</a>
 						</div>
-					</div>
-					<main id="main" key={tab}>
-						{screen}
-					</main>
+					</details>
+				</nav>
+				<div className="network">
+					{connected ? (
+						<>
+							<span className="status-dot" />
+							{sync.testnet ? "Testnet" : "Mainnet"}{" "}
+							<span className="height">
+								#{sync.blocks.toLocaleString("en-US")}
+							</span>
+						</>
+					) : push.isPending ? (
+						"Connecting…"
+					) : (
+						"Node unavailable"
+					)}
 				</div>
-			</div>
-		</div>
+			</Masthead>
+			<main className="workspace" key={tab}>
+				{screen}
+			</main>
+		</>
 	);
 }

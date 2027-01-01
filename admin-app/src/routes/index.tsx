@@ -3,22 +3,14 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useState } from "react";
 import { api } from "../api";
 import { adminToken, saveTokens } from "../auth";
-import { errorMessage, NoticeProvider, Qr, useNotice } from "../ui";
+import { Icon } from "../Icon";
+import { Masthead } from "../Masthead";
+import { errorMessage, Qr } from "../ui";
 
 export const Route = createFileRoute("/")({ component: LoginPage });
 function LoginPage() {
-	useEffect(() => {
-		document.body.className = "home";
-	}, []);
-	return (
-		<NoticeProvider>
-			<Login />
-		</NoticeProvider>
-	);
-}
-function Login() {
 	const navigate = useNavigate();
-	const notice = useNotice();
+	const [error, setError] = useState("");
 	const [key, setKey] = useState("");
 	const [avatarFailed, setAvatarFailed] = useState(false);
 	const auth47 = useQuery({
@@ -26,7 +18,7 @@ function Login() {
 		queryFn: ({ signal }) => api.auth47Uri(signal),
 		retry: false,
 	});
-	const nonce = auth47.data?.data.nonce;
+	const nonce = auth47.data?.data?.nonce;
 	const status = useQuery({
 		queryKey: ["auth47-status", nonce],
 		queryFn: ({ signal }) => api.auth47Status(nonce ?? "", signal),
@@ -44,107 +36,92 @@ function Login() {
 		mutationFn: api.login,
 		onSuccess: (response) => {
 			if (!adminToken(response.authorizations.access_token)) {
-				notice.show("error", "You must sign in with the admin key");
+				setError("You must sign in with the admin key");
 				return;
 			}
 			saveTokens(response.authorizations);
 			void navigate({ to: "/dmt/" });
 		},
-		onError: (error) => notice.show("error", errorMessage(error)),
+		onError: (error) => setError(errorMessage(error)),
 	});
 	function submit(event: FormEvent) {
 		event.preventDefault();
 		if (!key) {
-			notice.show("error", "Admin key is mandatory");
+			setError("Enter your admin key.");
 			return;
 		}
-		notice.show("message", "Processing...");
+		setError("");
 		login.mutate(key);
 	}
-	const uri = auth47.data?.data.uri;
-	const paymentCode = auth47.data?.data.paymentCode;
+	const uri = auth47.data?.data?.uri;
+	const paymentCode = auth47.data?.data?.paymentCode;
 	return (
-		<div id="login-page" className="container">
-			<div id="welcome-msg" className="row">
-				<div className="col-xs-12 login-brand">
-					<div className="brand-tile">
-						<img
-							src="/admin/icons/dojo.svg"
-							className="brand-tile-icon"
-							alt=""
-						/>
-					</div>
-					<h1 className="title">
-						<span>DOJO {/* MAINTENANCE TOOL */}</span> <span className="beta" />
-					</h1>
-				</div>
-			</div>
-			<div id="inputs" className="row">
-				<div className="col-xs-2" />
-				<div className="col-xs-8 box-content signin-box">
-					<form
-						id="signin"
-						className={`signin ${uri ? "with-auth47" : ""}`}
-						onSubmit={submit}
-					>
-						<p className="signin-subtitle">
-							Authenticate with your Dojo admin key.
-						</p>
-						<label htmlFor="apikey">ADMIN KEY</label>
+		<>
+			<Masthead />
+			<main className="login">
+				<div className="signin">
+					<h1>Sign in</h1>
+					<p className="box-context">
+						Connect to your Dojo with your admin key.
+					</p>
+					<form onSubmit={submit}>
+						<label htmlFor="apikey">Admin key</label>
 						<input
 							type="password"
 							id="apikey"
-							placeholder="ENTER YOUR ADMIN KEY"
+							autoComplete="current-password"
+							aria-invalid={Boolean(error)}
+							aria-describedby={error ? "signin-error" : undefined}
 							value={key}
-							onChange={(e) => setKey(e.target.value)}
+							onChange={(e) => {
+								setError("");
+								setKey(e.target.value);
+							}}
 						/>
-						<div className="box-actions">
-							<button
-								className="btn btn-success"
-								type="submit"
-								disabled={login.isPending}
-							>
-								CONNECT
-							</button>
-						</div>
-					</form>
-					<div id="qr-auth47" className={`auth47-box ${uri ? "active" : ""}`}>
-						{uri && (
-							<div className="auth47-qr" style={{ border: "10px solid #fff" }}>
-								<Qr value={uri} />
-								<div
-									className="qr-logo"
-									style={{
-										backgroundImage:
-											paymentCode && !avatarFailed
-												? "none"
-												: "url(/admin/icons/dojo.svg)",
-									}}
-								>
-									{paymentCode && !avatarFailed && (
-										<img
-											src={`http://paynym25chftmsywv4v2r67agbrr62lcxagsf4tymbzpeeucucy2ivad.onion/${encodeURIComponent(paymentCode)}/avatar`}
-											alt="PayNym Avatar"
-											style={{
-												width: "100%",
-												height: "100%",
-												objectFit: "cover",
-											}}
-											onError={() => setAvatarFailed(true)}
-										/>
-									)}
-								</div>
-							</div>
+						{error && (
+							<p id="signin-error" role="alert">
+								{error}
+							</p>
 						)}
-					</div>
+						<button
+							className="btn btn-primary"
+							type="submit"
+							disabled={login.isPending}
+						>
+							{login.isPending ? "Connecting…" : "Connect"} <Icon name="next" />
+						</button>
+					</form>
+					{uri && (
+						<div className="auth47">
+							<Qr value={uri}>
+								{paymentCode && !avatarFailed ? (
+									<img
+										src={`http://paynym25chftmsywv4v2r67agbrr62lcxagsf4tymbzpeeucucy2ivad.onion/${encodeURIComponent(paymentCode)}/avatar`}
+										alt="PayNym avatar"
+										onError={() => setAvatarFailed(true)}
+									/>
+								) : (
+									<img src="/admin/icons/dojo.svg" alt="" />
+								)}
+							</Qr>
+							<div>
+								<h2>Or use Auth47</h2>
+								<p>Scan this code with your wallet to sign in.</p>
+								{status.isError && (
+									<p role="alert">{errorMessage(status.error)}</p>
+								)}
+							</div>
+						</div>
+					)}
 				</div>
-				<div className="col-xs-2" />
-			</div>
-			{status.isError && (
-				<div role="alert" className="msg-error">
-					{errorMessage(status.error)}
-				</div>
-			)}
-		</div>
+				<img
+					className="node-print"
+					src="/admin/node.webp"
+					width="900"
+					height="600"
+					alt=""
+				/>
+			</main>
+		</>
 	);
 }

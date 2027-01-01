@@ -1,61 +1,64 @@
 export function WelcomeScreen() {
 	return (
 		<div id="welcome">
-			<h1>WELCOME!</h1>
-			<span>
-				The Dojo's Maintenance Tool (DMT for short) provides a set of tools for
-				monitoring and maintaining your Dojo.
-			</span>
-			<span className="items-category">MONITORING</span>
-			<span className="item">DOJO STATUS</span>
-			<span className="item-descr">
-				A dashboard for monitoring the health of some components of your Dojo.
-			</span>
-			<span className="item">PUSHTX STATUS</span>
-			<span className="item-descr">
-				A dashboard for monitoring the transactions pushed through your Dojo.
-			</span>
-			<span className="items-category">TOOLS</span>
-			<span className="item">PAIRING</span>
-			<span className="item-descr">
-				Pair your wallet to your Dojo by scanning a QRCode.
-			</span>
-			<span className="item">XPUBS TOOL</span>
-			<span className="item-descr">
-				Everything you need to manage your XPUBs manually.
-				<br />
-				Check if a XPUB is tracked by your Dojo. Import and track a XPUB. Rescan
-				the full history of a XPUB.
-			</span>
-			<span className="item">ADDRESSES TOOL</span>
-			<span className="item-descr">
-				Everything you need to manage your addresses manually.
-				<br />
-				Check if an address is tracked by your Dojo. Import and track an
-				address. Rescan the full history of an address.
-			</span>
-			<span className="item">TRANSACTIONS TOOL</span>
-			<span className="item-descr">
-				Check if a transaction is found in a block or in the mempool of your
-				full node.
-			</span>
-			<span className="item">BLOCKS RESCAN</span>
-			<span className="item-descr">
-				Force the Tracker to rescan a small range of blocks.
-				<br />
-				For large rescans you should prefer XPUB or address rescans.
-			</span>
-			<span className="items-category">HELP</span>
-			<span className="item">DOJO TELEGRAM CHAT</span>
-			<span className="item-descr">
-				Get support from the community for all things related to your Dojo
-				(requires Telegram).
-			</span>
-			<span className="item">SW TELEGRAM CHAT</span>
-			<span className="item-descr">
-				Get support from the community for all things related to your Samourai
-				Wallet (requires Telegram).
-			</span>
+			<h1>Maintenance help</h1>
+			<p className="box-context">
+				Use the Dojo Maintenance Tool to monitor your node, connect wallets and
+				manage tracking.
+			</p>
+			<h2 className="box-header">Monitoring</h2>
+			<dl>
+				<dt>Dojo status</dt>
+				<dd>
+					Compare the latest block on your full node, indexer and tracker.
+					Status refreshes every minute.
+				</dd>
+				<dt>PushTx</dt>
+				<dd>
+					Check transactions pushed through your Dojo and review scheduled
+					transactions.
+				</dd>
+			</dl>
+			<h2 className="box-header">Wallet access</h2>
+			<dl>
+				<dt>Pairing</dt>
+				<dd>Scan the pairing code with your wallet to connect to your Dojo.</dd>
+				<dt>API keys</dt>
+				<dd>
+					Create a key for another user. Select its label to show the pairing
+					code for that key.
+				</dd>
+			</dl>
+			<h2 className="box-header">Tracking tools</h2>
+			<dl>
+				<dt>XPUBs and addresses</dt>
+				<dd>
+					Check whether your Dojo tracks a key or address. Import it to start
+					tracking or rescan its full history.
+				</dd>
+				<dt>Transactions</dt>
+				<dd>
+					Look up a transaction by ID to see whether it’s in a block or your
+					node’s mempool.
+				</dd>
+				<dt>Block rescan</dt>
+				<dd>
+					Rescan a small range of blocks. For longer periods, rescan the XPUB or
+					address instead.
+				</dd>
+			</dl>
+			<h2 className="box-header">Community support</h2>
+			<p>
+				Join the{" "}
+				<a href="https://t.me/samourai_dojo" target="_blank" rel="noreferrer">
+					Dojo
+				</a>{" "}
+				or{" "}
+				<a href="https://t.me/SamouraiWallet" target="_blank" rel="noreferrer">
+					Samourai Wallet
+				</a>{" "}
+				chat on Telegram.
+			</p>
 		</div>
 	);
 }

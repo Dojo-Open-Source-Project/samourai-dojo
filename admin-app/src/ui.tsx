@@ -1,13 +1,15 @@
 import {
 	createContext,
-	Fragment,
 	type ReactNode,
 	useCallback,
 	useContext,
+	useEffect,
+	useRef,
 	useState,
 } from "react";
 import QRCode from "react-qr-code";
 import type { Explorer, TxSummary, Utxo } from "./api";
+import { Icon } from "./Icon";
 
 export function errorMessage(error: unknown) {
 	return error instanceof Error ? error.message : String(error);
@@ -36,21 +38,22 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
 			}}
 		>
 			{children}
-			<div id="box-msg">
-				<div className="row box-msg">
-					<div className="col-xs-12">
-						<div id="msg" className="msg">
-							{notice?.kind === "message" && notice.text}
-						</div>
-						<div id="errors" className="msg-error" role="alert">
-							{notice?.kind === "error" && notice.text}
-						</div>
-						<div id="info" className="msg-info" role="status">
-							{notice?.kind === "info" && notice.text}
-						</div>
-					</div>
+			{notice && (
+				<div
+					className={`notice ${notice.kind}`}
+					role={notice.kind === "error" ? "alert" : "status"}
+				>
+					{notice.text}
+					<button
+						className="icon-btn"
+						type="button"
+						aria-label="Dismiss"
+						onClick={clear}
+					>
+						<Icon name="close" />
+					</button>
 				</div>
-			</div>
+			)}
 		</NoticeContext.Provider>
 	);
 }
@@ -63,19 +66,16 @@ export function Section({
 	id,
 	title,
 	children,
-	className = "fullwidth",
 }: {
 	id?: string;
 	title: string;
 	children: ReactNode;
-	className?: string;
 }) {
 	return (
-		<div id={id} className={`${className} box`}>
-			<div className="box-header">{title}</div>
-			<div className="spacer10" />
-			<div className="box-body">{children}</div>
-		</div>
+		<section id={id} className="box">
+			<h2 className="box-header">{title}</h2>
+			{children}
+		</section>
 	);
 }
 export function Rows({ rows }: { rows: [string, ReactNode][] }) {
@@ -84,24 +84,77 @@ export function Rows({ rows }: { rows: [string, ReactNode][] }) {
 			<tbody>
 				{rows.map(([label, value]) => (
 					<tr key={label}>
-						<td className="table-label">{label}</td>
-						<td className="table-value">{value ?? "-"}</td>
+						<th scope="row" className="table-label">
+							{label}
+						</th>
+						<td className="table-value">{value ?? "—"}</td>
 					</tr>
 				))}
 			</tbody>
 		</table>
 	);
 }
-export function Qr({ value, logo }: { value: string; logo?: string }) {
+export function Qr({
+	value,
+	children,
+}: {
+	value: string;
+	children?: ReactNode;
+}) {
 	return (
 		<div className="qr-image">
 			<QRCode value={value} size={256} level="M" />
-			{logo && (
-				<div className="qr-logo" style={{ backgroundImage: `url(${logo})` }} />
-			)}
+			{children && <div className="qr-logo">{children}</div>}
 		</div>
 	);
 }
+
+export function SearchForm({
+	id,
+	label,
+	action,
+	onSearch,
+}: {
+	id: string;
+	label: string;
+	action: string;
+	onSearch: (value: string) => void;
+}) {
+	const input = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		input.current?.focus();
+	}, []);
+	const { clear } = useNotice();
+	return (
+		<form
+			className="box fields"
+			onSubmit={(event) => {
+				event.preventDefault();
+				const value = input.current?.value.trim();
+				if (!value) return;
+				clear();
+				onSearch(value);
+			}}
+		>
+			<label htmlFor={id}>
+				{label}
+				<input
+					id={id}
+					ref={input}
+					type="text"
+					required
+					autoComplete="off"
+					spellCheck={false}
+					autoCapitalize="none"
+				/>
+			</label>
+			<button className="btn btn-primary" type="submit">
+				{action}
+			</button>
+		</form>
+	);
+}
+
 export function period(value?: number) {
 	if (value == null) return "—";
 	const whole = Math.floor(value);
@@ -110,15 +163,18 @@ export function period(value?: number) {
 		Math.floor(whole / 60) % 60,
 		whole % 60,
 	].map((v) => String(v).padStart(2, "0"));
-	if (whole >= 86400)
-		parts.unshift(String(Math.floor(whole / 86400)).padStart(3, "0"));
-	return parts.join(":");
+	const days = Math.floor(whole / 86400);
+	return (days ? `${days}d ` : "") + parts.join(":");
 }
 export function date(ts?: number) {
 	return ts == null ? "—" : new Date(ts * 1000).toLocaleString();
 }
 export function btc(sats?: number | string) {
-	return `${Number(sats ?? 0) / 100_000_000} BTC`;
+	if (sats == null) return "—";
+	const amount = (Number(sats) / 100_000_000).toLocaleString("en-US", {
+		maximumFractionDigits: 8,
+	});
+	return `${amount} BTC`;
 }
 export function explorerUrl(txid: string, explorer?: Explorer) {
 	if (!explorer?.url) return undefined;
@@ -143,107 +199,63 @@ export function History({
 	utxos?: Utxo[];
 	explorer?: Explorer;
 }) {
+	function reference(hash: string, index?: number) {
+		const href = explorerUrl(hash, explorer);
+		const text = index == null ? hash : `${hash}:${index}`;
+		return (
+			<code>
+				{href ? (
+					<a href={href} target="_blank" rel="noreferrer">
+						{text}
+					</a>
+				) : (
+					text
+				)}
+			</code>
+		);
+	}
 	return (
-		<div id={id} className="row box-main">
-			<Section
-				id="box-txs"
-				title="MOST RECENT TRANSACTIONS"
-				className="halfwidth-left"
-			>
-				<table>
-					<tbody>
-						<tr>
-							<td />
-							<td />
-						</tr>
-						{txs?.map((tx) => {
-							const amount = Number(tx.result) / 100_000_000;
-							const href = explorerUrl(tx.hash, explorer);
-							return (
-								<Fragment key={tx.hash}>
-									<tr className="tx-row">
-										<td colSpan={2}>&nbsp;</td>
-									</tr>
-									<tr className="tx-row">
-										<td className="table-label" colSpan={2}>
-											{href ? (
-												<a href={href} target="_blank" rel="noreferrer">
-													{tx.hash.slice(0, 50)}...
-												</a>
-											) : (
-												`${tx.hash.slice(0, 50)}...`
-											)}
-										</td>
-									</tr>
-									<tr className="tx-row">
-										<td className="table-label">Amount</td>
-										<td
-											className={`table-value ${amount < 0 ? "amount-sent" : "amount-received"}`}
-										>
-											{amount >= 0 ? "+" : ""}
-											{amount} BTC
-										</td>
-									</tr>
-									<tr className="tx-row">
-										<td className="table-label">Block height</td>
-										<td className="table-value">{tx.block_height}</td>
-									</tr>
-									<tr className="tx-row">
-										<td className="table-label">Date</td>
-										<td className="table-value">{date(tx.time)}</td>
-									</tr>
-								</Fragment>
-							);
-						})}
-					</tbody>
-				</table>
+		<div id={id} className="columns">
+			<Section id="box-txs" title="Recent transactions">
+				{txs?.length === 0 && <p>No transactions yet.</p>}
+				{txs?.map((tx) => (
+					<div key={tx.hash} className="record">
+						{reference(tx.hash)}
+						<Rows
+							rows={[
+								[
+									"Amount",
+									<span
+										key="amount"
+										className={
+											Number(tx.result) < 0 ? "amount-sent" : "amount-received"
+										}
+									>
+										{Number(tx.result) >= 0 ? "+" : ""}
+										{btc(tx.result)}
+									</span>,
+								],
+								["Block height", tx.block_height],
+								["Date", date(tx.time)],
+							]}
+						/>
+					</div>
+				))}
 			</Section>
-			<Section
-				id="box-utxos"
-				title="UNSPENT TRANSACTION OUTPUTS"
-				className="halfwidth-right"
-			>
-				<table>
-					<tbody>
-						<tr>
-							<td />
-							<td />
-						</tr>
-						{utxos?.map((utxo) => {
-							const href = explorerUrl(utxo.tx_hash, explorer);
-							return (
-								<Fragment key={`${utxo.tx_hash}:${utxo.tx_output_n}`}>
-									<tr className="utxo-row">
-										<td colSpan={2}>&nbsp;</td>
-									</tr>
-									<tr className="utxo-row">
-										<td className="table-label" colSpan={2}>
-											{href ? (
-												<a href={href} target="_blank" rel="noreferrer">
-													{utxo.tx_hash.slice(0, 50)}...:{utxo.tx_output_n}
-												</a>
-											) : (
-												`${utxo.tx_hash.slice(0, 50)}...:${utxo.tx_output_n}`
-											)}
-										</td>
-									</tr>
-									<tr className="utxo-row">
-										<td className="table-label">Amount</td>
-										<td className="table-value">{btc(utxo.value)}</td>
-									</tr>
-									<tr className="utxo-row">
-										<td className="table-label">Address</td>
-										<td className="table-value">{utxo.addr}</td>
-									</tr>
-									<tr className="utxo-row">
-										<td className="table-label">Confirmations</td>
-										<td className="table-value">{utxo.confirmations}</td>
-									</tr>
-								</Fragment>
-							);
-						})}
-					</tbody>
-				</table>
+			<Section id="box-utxos" title="Unspent outputs">
+				{utxos?.length === 0 && <p>No unspent outputs.</p>}
+				{utxos?.map((utxo) => (
+					<div key={`${utxo.tx_hash}:${utxo.tx_output_n}`} className="record">
+						{reference(utxo.tx_hash, utxo.tx_output_n)}
+						<Rows
+							rows={[
+								["Amount", btc(utxo.value)],
+								["Address", <code key="address">{utxo.addr}</code>],
+								["Confirmations", utxo.confirmations],
+							]}
+						/>
+					</div>
+				))}
 			</Section>
 		</div>
 	);

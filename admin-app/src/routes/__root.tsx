@@ -1,4 +1,5 @@
 import {
+	ClientOnly,
 	createRootRoute,
 	HeadContent,
 	Outlet,
@@ -13,12 +14,11 @@ export const Route = createRootRoute({
 				name: "viewport",
 				content: "minimum-scale=1, initial-scale=1, width=device-width",
 			},
-			{ title: "DOJO // MAINTENANCE TOOL" },
+			{ title: "Dojo Maintenance Tool" },
 		],
 		links: [
 			{ rel: "icon", href: "/admin/icons/dojo.svg", type: "image/svg+xml" },
-			{ rel: "stylesheet", href: "/admin/css/bootstrap.min.css" },
-			{ rel: "stylesheet", href: "/admin/css/bootstrap-theme.min.css" },
+			{ rel: "stylesheet", href: "/admin/css/fonts.css" },
 			{ rel: "stylesheet", href: "/admin/css/style.css" },
 		],
 	}),
@@ -28,7 +28,9 @@ export const Route = createRootRoute({
 				<HeadContent />
 			</head>
 			<body>
-				<Outlet />
+				<ClientOnly>
+					<Outlet />
+				</ClientOnly>
 				<Scripts />
 			</body>
 		</html>

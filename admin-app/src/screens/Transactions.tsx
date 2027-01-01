@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { api } from "../api";
 import {
 	btc,
@@ -7,17 +7,13 @@ import {
 	errorMessage,
 	explorerUrl,
 	Rows,
+	SearchForm,
 	Section,
 	useNotice,
 } from "../ui";
 
 export function TransactionsScreen() {
-	const searchInput = useRef<HTMLInputElement>(null);
-	useEffect(() => {
-		searchInput.current?.focus();
-	}, []);
 	const notice = useNotice();
-	const [input, setInput] = useState("");
 	const [txid, setTxid] = useState("");
 	const tx = useQuery({
 		queryKey: ["transaction", txid],
@@ -34,14 +30,7 @@ export function TransactionsScreen() {
 		queryFn: ({ signal }) => api.pairing(signal),
 	});
 	const href = explorerUrl(txid, pairing.data?.explorer);
-	function search(event: FormEvent) {
-		event.preventDefault();
-		if (!input.trim()) return;
-		setTxid(input.trim());
-		notice.clear();
-	}
 	function reset() {
-		setInput("");
 		setTxid("");
 		notice.clear();
 	}
@@ -56,54 +45,41 @@ export function TransactionsScreen() {
 	const locktime = Number(data?.locktime ?? 0);
 	return (
 		<div id="txs-tool">
-			<h1>TRANSACTIONS TOOL</h1>
-			<div className="box-context">
-				Check if a transaction is found in a block or in the mempool of your
-				full node.
-			</div>
-			<div className="row box-main">
+			<h1>Transactions</h1>
+			<p className="box-context">
+				Find a transaction in a block or in your node’s mempool.
+			</p>
+			<div>
 				{!txid && (
-					<form
-						id="txs-tool-search-form"
-						className="fullwidth box"
-						onSubmit={search}
-					>
-						<div className="box-body">
-							Search transaction with this{" "}
-							<input
-								id="txid"
-								ref={searchInput}
-								type="text"
-								placeholder="TXID"
-								value={input}
-								onChange={(e) => setInput(e.target.value)}
-							/>{" "}
-							<button type="submit" className="btn btn-success">
-								GO
-							</button>
-						</div>
-					</form>
+					<SearchForm
+						id="txid"
+						label="Transaction ID (TXID)"
+						action="Find transaction"
+						onSearch={setTxid}
+					/>
 				)}
 				{txid && tx.isPending && (
-					<div className="fullwidth box">
-						<div className="box-body">Search in progress...</div>
+					<div className="box">
+						<div>Searching…</div>
 					</div>
 				)}
 				{txid && tx.isError && (
-					<div className="fullwidth box">
-						<div className="box-body">
-							<p role="alert">No transaction found: {errorMessage(tx.error)}</p>
-							<button type="button" className="btn btn-success" onClick={reset}>
-								SEARCH ANOTHER TRANSACTION
+					<div className="box">
+						<div>
+							<p role="alert">
+								Transaction lookup failed. {errorMessage(tx.error)}
+							</p>
+							<button type="button" className="btn btn-primary" onClick={reset}>
+								Search another transaction
 							</button>
 						</div>
 					</div>
 				)}
 				{data && (
-					<div id="txs-tool-details">
-						<div id="txs-tool-header" className="row box-main">
-							<div className="fullwidth box">
-								<div className="box-body center">
+					<div id="txs-tool-details" className="stack">
+						<div id="txs-tool-header">
+							<div className="box">
+								<div className="identifier">
 									{href ? (
 										<a
 											id="txid-value"
@@ -119,58 +95,47 @@ export function TransactionsScreen() {
 								</div>
 							</div>
 						</div>
-						<div id="txs-tool-actions" className="row box-main">
-							<div className="center">
+						<div id="txs-tool-actions">
+							<div className="actions">
 								<button
 									type="button"
-									className="btn btn-success"
+									className="btn btn-primary"
 									onClick={reset}
 								>
-									SEARCH ANOTHER TRANSACTION
+									Search another transaction
 								</button>
 							</div>
 						</div>
-						<div id="txs-tool-details-row1" className="row box-main">
-							<Section
-								id="box-general"
-								title="GENERAL INFO"
-								className="halfwidth-left"
-							>
+						<div id="txs-tool-details-row1" className="columns">
+							<Section id="box-general" title="General information">
 								<Rows
 									rows={[
-										[
-											"First-seen date",
-											data.created ? date(data.created) : "--",
-										],
+										["First-seen date", date(data.created)],
 										[
 											"Found in",
 											data.block ? (
 												<span key="block" className="chip chip-ok">
-													BLOCK {data.block.height}
+													Block {data.block.height}
 												</span>
 											) : (
-												<span key="mempool" className="chip chip-ko">
-													MEMPOOL
+												<span key="mempool" className="chip chip-warn">
+													Mempool
 												</span>
 											),
 										],
 										["Amount", btc(amount)],
 										["Fees", `${data.fees ?? 0} sats`],
-										["Feerate", `${data.vfeerate ?? "-"} sats/vbyte`],
+										["Feerate", `${data.vfeerate ?? "—"} sats/vbyte`],
 										["Number of inputs", data.inputs?.length ?? 0],
 										["Number of outputs", data.outputs?.length ?? 0],
 									]}
 								/>
 							</Section>
-							<Section
-								id="box-technical"
-								title="TECHNICAL INFO"
-								className="halfwidth-right"
-							>
+							<Section id="box-technical" title="Technical information">
 								<Rows
 									rows={[
-										["Virtual size", `${data.vsize ?? "-"} vbytes`],
-										["Raw size", `${data.size ?? "-"} bytes`],
+										["Virtual size", `${data.vsize ?? "—"} vbytes`],
+										["Raw size", `${data.size ?? "—"} bytes`],
 										["Transaction version", data.version],
 										[
 											"nLockTime",
@@ -183,11 +148,13 @@ export function TransactionsScreen() {
 							</Section>
 						</div>
 						{hex.data?.data && (
-							<div id="txs-tool-hex" className="row box-main">
-								<div className="box fullwidth">
-									<div className="box-header">TX HEX</div>
+							<div id="txs-tool-hex">
+								<div className="box">
+									<label className="box-header" htmlFor="tx-hex">
+										Transaction hex
+									</label>
 									<textarea
-										className="payload-textarea"
+										id="tx-hex"
 										rows={10}
 										readOnly
 										value={hex.data.data}
