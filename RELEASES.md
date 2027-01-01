@@ -2,6 +2,7 @@
 
 ## Releases
 
+- [v1.30.1](#samourai-dojo-v1301)
 - [v1.30.0](#samourai-dojo-v1300)
 - [v1.29.3](#samourai-dojo-v1293)
 - [v1.29.2](#samourai-dojo-v1292)
@@ -14,6 +15,17 @@
 - [v1.26.1](#samourai-dojo-v1261)
 - [v1.26.0](#samourai-dojo-v1260)
 - [v1.25.0](#samourai-dojo-v1250)
+
+## Samourai Dojo v1.30.1
+
+This patch release fixes broken Bitcoin Core Docker image builds caused by core developer replacing his key.
+
+### Changelog
+
+- Updated Hono to v5.0.0 [2e188b6b](2e188b6b)
+- Updated dependencies [3621b8ce](3621b8ce) [6fad316d](6fad316d)
+- Added websocket documentation [ae846ae8](ae846ae8)
+- Fix Bitcoin Core image build [125c6ccd](125c6ccd)
 
 ## Samourai Dojo v1.30.0
 
