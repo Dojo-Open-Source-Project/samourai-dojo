@@ -6,9 +6,9 @@ Use one Accounts WebSocket to follow new blocks, transactions affecting a wallet
 
 With the bundled MyDojo proxy, append `/inv` to the Accounts API base and change `http` to `ws` or `https` to `wss`.
 
-| Network | REST base | WebSocket URL |
-| --- | --- | --- |
-| Mainnet | `http://<dojo-host>/v2` | `ws://<dojo-host>/v2/inv` |
+| Network | REST base                    | WebSocket URL                  |
+| ------- | ---------------------------- | ------------------------------ |
+| Mainnet | `http://<dojo-host>/v2`      | `ws://<dojo-host>/v2/inv`      |
 | Testnet | `http://<dojo-host>/test/v2` | `ws://<dojo-host>/test/v2/inv` |
 
 For an onion address, route both connections through Tor. Use `wss://` when connecting through a TLS proxy. For direct local development, the socket shares the Accounts HTTP listener and accepts upgrades at `/`. The example configuration uses `ws://127.0.0.1:8080/` on mainnet and `ws://127.0.0.1:18080/` on testnet.
@@ -25,26 +25,28 @@ if (!DOJO_API) throw new Error("Set DOJO_API to your Accounts REST base URL");
 const base = DOJO_API.replace(/\/$/, "");
 let at;
 if (DOJO_API_KEY) {
-  const response = await fetch(`${base}/auth/login`, {
-    method: "POST",
-    body: new URLSearchParams({ apikey: DOJO_API_KEY })
-  });
-  if (!response.ok) throw new Error(`Login failed (HTTP ${response.status})`);
-  at = (await response.json()).authorizations.access_token;
+	const response = await fetch(`${base}/auth/login`, {
+		method: "POST",
+		body: new URLSearchParams({ apikey: DOJO_API_KEY }),
+	});
+	if (!response.ok) throw new Error(`Login failed (HTTP ${response.status})`);
+	at = (await response.json()).authorizations.access_token;
 }
 
 const socket = new WebSocket(base.replace(/^http/, "ws") + "/inv");
 socket.onopen = () => {
-  socket.send(JSON.stringify({ op: "blocks_sub", at }));
-  if (DOJO_ADDR) socket.send(JSON.stringify({ op: "addr_sub", addr: DOJO_ADDR, at }));
-  socket.send(JSON.stringify({ op: "ping", at }));
+	socket.send(JSON.stringify({ op: "blocks_sub", at }));
+	if (DOJO_ADDR)
+		socket.send(JSON.stringify({ op: "addr_sub", addr: DOJO_ADDR, at }));
+	socket.send(JSON.stringify({ op: "ping", at }));
 };
 socket.onmessage = ({ data }) => {
-  const { op, x, msg } = JSON.parse(data);
-  if (op === "pong") console.log("Connected");
-  if (op === "block") console.log("Block", x.height, x.hash);
-  if (op === "utx") console.log("Transaction", x.hash, x.block_height ?? "unconfirmed");
-  if (op === "error") console.error(msg);
+	const { op, x, msg } = JSON.parse(data);
+	if (op === "pong") console.log("Connected");
+	if (op === "block") console.log("Block", x.height, x.hash);
+	if (op === "utx")
+		console.log("Transaction", x.hash, x.block_height ?? "unconfirmed");
+	if (op === "error") console.error(msg);
 };
 socket.onerror = () => console.error("WebSocket error");
 socket.onclose = ({ code, reason }) => console.log("Closed", code, reason);
@@ -56,19 +58,19 @@ Expect `Connected` promptly. Subscriptions have **no acknowledgement** or initia
 
 Replace `<access_token>` with `authorizations.access_token` from [POST /auth/login](./POST_auth_login.md), without a `Bearer` prefix.
 
-| Send | Effect |
-| --- | --- |
-| `{"op":"ping","at":"<access_token>"}` | Check the connection. The server replies with `{"op":"pong"}`. |
-| `{"op":"blocks_sub","at":"<access_token>"}` | Receive `block` events as the tracker processes blocks. |
-| `{"op":"addr_sub","addr":"<address>","at":"<access_token>"}` | Receive `utx` events for matching spends and receipts. |
+| Send                                                         | Effect                                                         |
+| ------------------------------------------------------------ | -------------------------------------------------------------- |
+| `{"op":"ping","at":"<access_token>"}`                        | Check the connection. The server replies with `{"op":"pong"}`. |
+| `{"op":"blocks_sub","at":"<access_token>"}`                  | Receive `block` events as the tracker processes blocks.        |
+| `{"op":"addr_sub","addr":"<address>","at":"<access_token>"}` | Receive `utx` events for matching spends and receipts.         |
 
 For multiple entities, send a single `addr` string separated by literal `|` characters, without spaces. This example subscribes to two testnet addresses.
 
 ```json
 {
-  "op": "addr_sub",
-  "addr": "tb1qggmkgcrk5zdwm8wlh2nzqv5k7xunv3tqk6w9p0|tb1qyykyu2y9lx6qt2y6j3nur88ssnpuapnug9zuv4",
-  "at": "<access_token>"
+	"op": "addr_sub",
+	"addr": "tb1qggmkgcrk5zdwm8wlh2nzqv5k7xunv3tqk6w9p0|tb1qyykyu2y9lx6qt2y6j3nur88ssnpuapnug9zuv4",
+	"at": "<access_token>"
 }
 ```
 
@@ -86,11 +88,11 @@ Additional subscriptions accumulate on the connection. Send only new entities. *
 
 ```json
 {
-  "op": "block",
-  "x": {
-    "height": 820468,
-    "hash": "00000000000000000001558a524524bc9f54c77ae7f219a0342f43a079722e62"
-  }
+	"op": "block",
+	"x": {
+		"height": 820468,
+		"hash": "00000000000000000001558a524524bc9f54c77ae7f219a0342f43a079722e62"
+	}
 }
 ```
 
@@ -100,34 +102,34 @@ Each notification combines all matches for this connection. **Only matching inpu
 
 ```json
 {
-  "op": "utx",
-  "x": {
-    "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    "time": 1700000000,
-    "version": 2,
-    "locktime": 0,
-    "inputs": [
-      {
-        "vin": 0,
-        "sequence": 4294967293,
-        "prev_out": {
-          "txid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-          "vout": 1,
-          "value": 50000,
-          "addr": "tb1qggmkgcrk5zdwm8wlh2nzqv5k7xunv3tqk6w9p0",
-          "script": "00144237646076a09aed9ddfbaa6203296f1b9364560"
-        }
-      }
-    ],
-    "out": [
-      {
-        "n": 1,
-        "value": 12000,
-        "addr": "tb1qyykyu2y9lx6qt2y6j3nur88ssnpuapnug9zuv4",
-        "script": "0014212c4e2885f9b405a89a9467c19cf084c3ce867c"
-      }
-    ]
-  }
+	"op": "utx",
+	"x": {
+		"hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		"time": 1700000000,
+		"version": 2,
+		"locktime": 0,
+		"inputs": [
+			{
+				"vin": 0,
+				"sequence": 4294967293,
+				"prev_out": {
+					"txid": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"vout": 1,
+					"value": 50000,
+					"addr": "tb1qggmkgcrk5zdwm8wlh2nzqv5k7xunv3tqk6w9p0",
+					"script": "00144237646076a09aed9ddfbaa6203296f1b9364560"
+				}
+			}
+		],
+		"out": [
+			{
+				"n": 1,
+				"value": 12000,
+				"addr": "tb1qyykyu2y9lx6qt2y6j3nur88ssnpuapnug9zuv4",
+				"script": "0014212c4e2885f9b405a89a9467c19cf084c3ce867c"
+			}
+		]
+	}
 }
 ```
 
@@ -140,11 +142,11 @@ Each notification combines all matches for this connection. **Only matching inpu
 
 The bundled proxy has a 600-second read timeout. On quiet connections, send a JSON `ping` periodically, for example every five minutes. The server checks token validity when it receives a client message. If the access token has expired, call [POST /auth/refresh](./POST_auth_refresh.md) before sending the next message and use the new access token on the same socket. If the refresh token has expired, log in again.
 
-| Symptom | Cause and recovery |
-| --- | --- |
-| HTTP 503 during upgrade | The Accounts process allows 32 connections awaiting authentication and 256 total, including closing sockets. Reuse connections and retry with backoff. |
-| `{"op":"error","msg":"Missing JSON Web Token"}` or `{"op":"error","msg":"Invalid JSON Web Token"}` | Authentication failed. The server closes with code `1008`. Reconnect with a valid access token. |
-| Close `1008` (`Connection policy violation`) without an error message | Check the first-message deadline, binary messages and duplicate `addr_sub` requests. Allow the 60-second duplicate window to pass before retrying an identical list. |
-| No reply | Malformed JSON, unknown operations and invalid entities can be ignored without a response. Check the network and tracking status, then send a valid `ping` to test connectivity. |
+| Symptom                                                                                            | Cause and recovery                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTTP 503 during upgrade                                                                            | The Accounts process allows 32 connections awaiting authentication and 256 total, including closing sockets. Reuse connections and retry with backoff.                           |
+| `{"op":"error","msg":"Missing JSON Web Token"}` or `{"op":"error","msg":"Invalid JSON Web Token"}` | Authentication failed. The server closes with code `1008`. Reconnect with a valid access token.                                                                                  |
+| Close `1008` (`Connection policy violation`) without an error message                              | Check the first-message deadline, binary messages and duplicate `addr_sub` requests. Allow the 60-second duplicate window to pass before retrying an identical list.             |
+| No reply                                                                                           | Malformed JSON, unknown operations and invalid entities can be ignored without a response. Check the network and tracking status, then send a valid `ping` to test connectivity. |
 
 Complete the close handshake promptly. The server forcibly terminates a policy-closed socket after one second. After reconnecting, resubscribe and reconcile missed events with [GET /latest-block](./GET_latest_block.md) and [GET /wallet](./GET_wallet.md) or [GET /txs](./GET_txs.md). There is no replay or resume cursor.
