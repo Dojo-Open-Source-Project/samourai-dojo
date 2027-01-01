@@ -15,7 +15,7 @@ export default {
 		/*
 		 * Dojo version
 		 */
-		dojoVersion: "1.30.0",
+		dojoVersion: "1.30.1",
 		/*
 		 * Bitcoind
 		 */
@@ -277,7 +277,7 @@ export default {
 	 * Testnet parameters
 	 */
 	testnet: {
-		dojoVersion: "1.30.0",
+		dojoVersion: "1.30.1",
 		bitcoind: {
 			rpc: {
 				user: "user",

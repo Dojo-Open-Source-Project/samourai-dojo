@@ -97,6 +97,34 @@ describe("Hono HTTP compatibility", () => {
 		expect(await head.text()).toBe("");
 	});
 
+	it.each(["sendOkDataOnly", "sendRawData"] as const)(
+		"preserves empty responses from %s when data is omitted or undefined",
+		async (method) => {
+			const http = server();
+			const send = HttpServer[method];
+			http.app.get("/omitted", async (c) => {
+				send(c);
+			});
+			http.app.get("/undefined", async (c) => {
+				send(c, undefined);
+			});
+			http.app.get("/null", async (c) => {
+				send(c, null);
+			});
+			for (const path of ["/omitted", "/undefined"]) {
+				const response = await http.app.request(path);
+				expect(response.status).toBe(200);
+				expect(response.headers.get("Content-Type")).toMatch(
+					/^application\/json/,
+				);
+				expect(await response.text()).toBe("");
+			}
+			const response = await http.app.request("/null");
+			expect(response.status).toBe(200);
+			expect(await response.text()).toBe("null");
+		},
+	);
+
 	it("preserves 404, authentication, and general error envelopes", async () => {
 		const http = server();
 		http.app.get("/auth-error", () => {

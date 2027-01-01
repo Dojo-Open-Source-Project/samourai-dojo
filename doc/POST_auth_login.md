@@ -1,8 +1,12 @@
 # Authentication
 
-Authenticate to the backend by providing the API key expected by the server. If authentication succeeds, the endpoint returns a json embedding an access token and a refresh token (JSON Web Tokens). The access token must be passed as an argument or in the `Authorization` HTTP header for all later calls to the backend (account & pushtx REST API + websockets). The refresh token must be passed as an argument or in the `Authorization` HTTP header for later calls to /auth/refresh allowing to generate a new access token.
+Authenticate with the server's API key to receive an access token and a refresh token (JSON Web Tokens).
 
-Authentication is activated in /keys/index.ts configuration file
+- For Accounts and PushTX REST requests, pass the access token as the `at` parameter or in the `Authorization: Bearer <access_token>` header.
+- For [WebSocket notifications](./WEBSOCKET.md), include the access token in the `at` field of every client message when authentication is mandatory. An HTTP header on the opening handshake does not authenticate subsequent messages.
+- Use the refresh token with [POST /auth/refresh](./POST_auth_refresh.md) to obtain a new access token.
+
+Configure authentication in `keys/index.ts`. The following example makes authentication mandatory.
 
 ```js
 auth: {
@@ -11,14 +15,13 @@ auth: {
   //    null          : No authentication
   //    'localApiKey' : authentication with a shared local api key
   activeStrategy: 'localApiKey',
+  mandatory: true,
   // List of available authentication strategies
   strategies: {
     // Authentication with a shared local api key
     localApiKey: {
-      // API key (alphanumeric characters)
-      apiKey: 'myApiKey',
-      // DO NOT MODIFY
-      configurator: 'localapikey-strategy-configurator'
+      apiKeys: ['myAPIKey'],
+      adminKey: 'myAdminKey'
     }
   },
   // Configuration of Json Web Tokens

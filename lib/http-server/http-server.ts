@@ -182,7 +182,8 @@ class HttpServer {
 	}
 
 	static sendOkDataOnly(c: HttpContext, data?: unknown) {
-		c.res = c.json(data, 200);
+		// Hono v5 rejects undefined JSON; retain the empty success response.
+		c.res = data === undefined ? c.body(null, 200) : c.json(data, 200);
 	}
 
 	static sendOkData(c: HttpContext, data?: unknown) {
@@ -190,7 +191,8 @@ class HttpServer {
 	}
 
 	static sendRawData(c: HttpContext, data?: unknown) {
-		c.res = typeof data === "string" ? c.body(data, 200) : c.json(data, 200);
+		if (typeof data === "string") c.res = c.body(data, 200);
+		else HttpServer.sendOkDataOnly(c, data);
 	}
 
 	static sendError(c: HttpContext, data?: unknown, errorCode = 400) {

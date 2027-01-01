@@ -67,8 +67,7 @@ export interface RpcBatchSuccess<T extends JSONValue = JSONValue> {
 }
 
 export type RpcBatchResponse<T extends JSONValue = JSONValue> =
-	| RpcBatchSuccess<T>
-	| RPCErrorResponse;
+	RpcBatchSuccess<T> | RPCErrorResponse;
 
 type RpcRequestOptions = Parameters<RPCClient["getbestblockhash"]>[0];
 
